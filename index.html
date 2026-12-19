@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>طلبيات الخطوط والقسم</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,873 +11,2618 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top right, #fffbeb 0%, #f8fafc 55%, #f1f5f9 100%);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(226, 232, 240, 0.95);
-            box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.08);
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes toastSlide {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .toast-anim { animation: toastSlide 0.22s ease-out forwards; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-900">
+<body class="min-h-screen pb-24">
 
-    <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-amber-200/70 shadow-2xs">
-        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 text-white flex items-center justify-center text-xl font-black shadow-md shadow-amber-500/20">
+    <!-- الهيدر العلوي -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shrink-0">
                     🍽️
                 </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-black text-slate-900 leading-tight">طلبيات الخطوط والقسم</h1>
-                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-bold">
-                        <span id="current-date-label"></span>
-                        <span>•</span>
-                        <span id="cloud-status-badge" onclick="openCloudSetupModal()" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/70 hover:bg-amber-50 transition">
-                            <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                            <span id="cloud-status-text">جاري التهيئة...</span>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-black truncate">طلبيات الخطوط والقسم</h1>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-300">
+                        <span id="cloud-status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            جاهز للعمل
                         </span>
-                        <span id="orders-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">
-                            🔒 الطلبيات مغلقة
-                        </span>
+                        <span id="today-date" class="truncate"></span>
                     </div>
                 </div>
             </div>
 
-            <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100/90 p-1 rounded-2xl border border-slate-200">
-                <button type="button" id="tab-orders" onclick="switchTab('orders')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-2xs">
-                    📝 تسجيل الطلبية
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="orders-lock-badge" class="hidden px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 text-[11px] font-black">
+                    الطلبات مقفلة
+                </span>
+                <button type="button" onclick="openAdminModal()" id="admin-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">
+                    أدمن
                 </button>
-                <button type="button" id="tab-total" onclick="handleAdminTabClick('total')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
-                    📊 التوتال
-                </button>
-                <button type="button" id="tab-history" onclick="handleAdminTabClick('history')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
-                    🗂️ السجل
-                </button>
-            </nav>
+            </div>
         </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
-        <section id="view-orders" class="space-y-6">
-            <div id="orders-locked-banner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 text-rose-900 text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3">
-                <span>🔒 تم إغلاق استقبال وتعديل الطلبيات من قِبل الأدمن لهذه الغرفة.</span>
-                <span class="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-800 text-xs">للمراجعة فقط</span>
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- شريط التنقل العلوي -->
+        <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+            <button type="button" id="nav-order" onclick="switchView('order')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition">
+                📝 الطلبية
+            </button>
+            <button type="button" id="nav-total" onclick="switchView('total')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:bg-slate-100 transition">
+                📊 التوتال
+            </button>
+            <button type="button" id="nav-history" onclick="switchView('history')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:bg-slate-100 transition">
+                📚 سجل الطلبية
+            </button>
+        </div>
+
+        <!-- ==================== عرض الطلبية (4 خطوات) ==================== -->
+        <section id="view-order" class="space-y-4">
+
+            <!-- مؤشر الخطوات الأربع -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                    <button type="button" onclick="goOrderStep(1)" id="step-tab-1" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-amber-500 text-slate-950">
+                        1. الخطوط
+                    </button>
+                    <button type="button" onclick="goOrderStep(2)" id="step-tab-2" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-slate-100 text-slate-600">
+                        2. المطاعم
+                    </button>
+                    <button type="button" onclick="goOrderStep(3)" id="step-tab-3" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-slate-100 text-slate-600">
+                        3. المشروبات
+                    </button>
+                    <button type="button" onclick="goOrderStep(4)" id="step-tab-4" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-slate-100 text-slate-600">
+                        4. التأكيد
+                    </button>
+                </div>
             </div>
 
-            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <!-- الخطوة 1: الخطوط والأقسام -->
+            <div id="order-step-1" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 mb-1">الخطوة الأولى</span>
-                        <h2 class="text-sm sm:text-base font-black text-slate-900">اختر الخط أو القسم وحدد عدد الأشخاص</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            اختر خطاً ثم أدخل عدد الأشخاص (1 - 100)؛ المشروبات لا تخصم من عدد الأشخاص.
-                        </p>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">الخطوة 1 من 4</span>
+                        <h2 class="text-lg font-black text-slate-900 mt-1">اختر الخط أو القسم وحدد عدد الأشخاص</h2>
+                        <p class="text-xs text-slate-500 font-bold">المشروبات اختيارية وبدون أسعار. الخط المعتمد يُربط بجهاز من اعتمده.</p>
                     </div>
-                    <div class="flex items-center gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl px-3.5 py-2">
-                        <label for="line-staff-input" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">
-                            عدد الأشخاص بالخط <span class="text-rose-600">*</span>:
-                        </label>
-                        <input id="line-staff-input" type="number" min="1" max="100" placeholder="مثال: 10" oninput="handleStaffCountInput(this.value)" class="w-20 rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-black text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                        <label for="people-count" class="text-xs font-black text-slate-700">عدد الأشخاص:</label>
+                        <input id="people-count" type="number" min="1" max="100" value="1" onchange="updatePeopleCount(this.value)" class="w-16 text-center font-black text-sm bg-white border border-slate-300 rounded-xl py-1">
                     </div>
                 </div>
-                <div id="lines-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
-                <div id="line-status-alert" class="hidden"></div>
+
+                <div id="lines-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-1">الخطوة الثانية</span>
-                            <h2 class="text-sm sm:text-base font-black text-slate-900">اختر المطعم والأصناف</h2>
-                        </div>
-                        <span id="menu-items-count-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70">المطاعم المتاحة اليوم</span>
-                    </div>
-
-                    <div id="restaurants-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-                    <div id="menu-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 max-h-[520px] overflow-y-auto pr-0.5"></div>
-                    <div id="hidden-restaurants-note" class="hidden text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
-                </div>
-
-                <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-6 space-y-4 lg:sticky lg:top-20">
-                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <h2 class="text-sm sm:text-base font-black text-slate-900">🛒 سلة الطلبية</h2>
-                        <button type="button" id="cancel-edit-btn" onclick="cancelEditingOrder()" class="hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">↩️ إلغاء التعديل</button>
-                    </div>
+            <!-- الخطوة 2: المطاعم والأصناف -->
+            <div id="order-step-2" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <label for="customer-name-input" class="block text-xs font-extrabold text-slate-700 mb-1">اسم مقدم الطلب (اختياري)</label>
-                        <input id="customer-name-input" type="text" placeholder="مثال: محمد / مسؤول الخط" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">الخطوة 2 من 4</span>
+                        <h2 class="text-lg font-black text-slate-900 mt-1">اختيار المطعم والأصناف</h2>
+                        <p class="text-xs text-slate-500 font-bold">اضغط على الصنف لإضافته مباشرة. اختيارات كل مطعم محفوظة عند التنقل.</p>
                     </div>
-                    <div id="cart-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
-                    <div id="quota-summary-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-slate-600 font-bold">عدد أشخاص الخط:</span>
-                            <span id="quota-staff-display" class="font-black text-slate-900">غير محدد</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-slate-600 font-bold">الأصناف المحسوبة ضمن العدد:</span>
-                            <span id="quota-used-display" class="font-black text-slate-900">0</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-slate-600 font-bold">المتبقي تعويضه كـ (فلوس):</span>
-                            <span id="quota-remaining-display" class="font-black text-emerald-700">0</span>
-                        </div>
+                    <div class="text-xs font-black bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl">
+                        الخط المحدد: <span id="selected-line-label" class="text-amber-700">-</span>
                     </div>
-                    <div class="rounded-2xl bg-amber-50/60 border border-amber-200/80 p-3 space-y-2">
-                        <div class="text-xs font-extrabold text-amber-900">💵 إضافة مبلغ فلوس يدوي</div>
-                        <div class="flex items-center gap-2">
-                            <input id="manual-cash-input" type="number" min="0.5" step="0.5" placeholder="المبلغ بالدينار" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                            <button type="button" onclick="addManualCashToCart()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-2xs">+ إضافة فلوس</button>
-                        </div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-200 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-700">الإجمالي الحالي:</span>
-                            <span id="cart-total-display" class="text-lg sm:text-xl font-black text-emerald-700">0.00 د.ل</span>
-                        </div>
-                        <button type="button" id="submit-order-btn" onclick="submitCurrentOrder()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-black shadow-md shadow-emerald-600/20 transition">
-                            ✅ اعتماد الطلبية
-                        </button>
-                    </div>
+                </div>
+
+                <!-- أزرار المطاعم المتاحة -->
+                <div id="restaurants-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <!-- الأصناف الرئيسية -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-black text-slate-800">الأصناف الرئيسية</h3>
+                    <div id="main-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- الإضافات -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-black text-slate-800">إضافات (اختياري)</h3>
+                    <div id="extras-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- ملاحظات -->
+                <div>
+                    <label for="order-notes" class="block text-xs font-black text-slate-700 mb-1">ملاحظات إضافية</label>
+                    <input id="order-notes" type="text" oninput="state.notes = this.value; saveLocal();" placeholder="مثال: بدون شطة، تقسيم الطلب..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
                 </div>
             </div>
 
-            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
-                <h2 class="text-sm sm:text-base font-black text-slate-900">👀 مراجعة طلبيات الخط</h2>
-                <div id="review-lines-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-                <div id="line-review-content"></div>
+            <!-- الخطوة 3: المشروبات (اختياري بدون أسعار) -->
+            <div id="order-step-3" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-5">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">الخطوة 3 من 4</span>
+                    <h2 class="text-lg font-black text-slate-900 mt-1">المشروبات (اختياري)</h2>
+                    <p class="text-xs text-slate-500 font-bold">يمكنك تخطي هذه الخطوة والانتقال مباشرة للتأكيد.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-sm font-black text-slate-800">مشروب 1 لتر</h3>
+                    <div id="drinks-1l-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-sm font-black text-slate-800">مشروب 2 لتر</h3>
+                    <div id="drinks-2l-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- الخطوة 4: التأكيد والاعتماد -->
+            <div id="order-step-4" class="hidden bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-black">الخطوة 4 من 4</span>
+                    <h2 class="text-lg font-black text-slate-900 mt-1">مراجعة واعتماد الطلبية</h2>
+                </div>
+
+                <div id="confirm-summary" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"></div>
+
+                <button type="button" onclick="submitOrder()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow transition">
+                    ✅ اعتماد وإرسال الطلبية
+                </button>
+            </div>
+
+            <!-- أزرار السابق والتالي -->
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" id="btn-prev-step" onclick="prevOrderStep()" class="px-5 py-3 rounded-2xl bg-white border border-slate-300 text-slate-800 font-black text-sm hover:bg-slate-50 transition">
+                    ← السابق
+                </button>
+                <button type="button" id="btn-next-step" onclick="nextOrderStep()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">
+                    التالي →
+                </button>
             </div>
         </section>
 
-        <section id="view-total" class="hidden space-y-6">
-            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <!-- ==================== عرض التوتال ==================== -->
+        <section id="view-total" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-lg font-black text-slate-900">📊 ملخص التوتال والتحكم الإداري</h2>
-                        <p id="active-admin-info" class="text-xs text-slate-500 font-semibold"></p>
+                        <h2 class="text-lg font-black text-slate-900">تجميع الطلبيات حسب المطعم (بدون أسعار)</h2>
+                        <p class="text-xs text-slate-500 font-bold">جاهز للنسخ والإرسال عبر الواتساب.</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="toggle-orders-lock-btn" onclick="toggleOrdersLock()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition shadow-2xs"></button>
-                        <button type="button" onclick="copyWhatsappSummary()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-2xs">📋 نسخ كل المطاعم للواتساب</button>
-                        <button type="button" onclick="requestResetDayOrders()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-2xs">🧹 تصفير طلبيات اليوم</button>
-                        <button type="button" onclick="toggleAdminLock()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">🔐 قفل وضع الأدمن</button>
-                    </div>
+                    <button type="button" onclick="copyAllRestaurantsWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
+                        📋 نسخ الكل للواتساب
+                    </button>
                 </div>
-                <div id="total-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-                <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
-                    <h3 class="text-sm font-black text-amber-950">🏪 حالة المطاعم اليوم (تحكم الأدمن)</h3>
-                    <div id="admin-restaurants-availability" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-                </div>
-                <div class="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-black text-emerald-950">🧾 فاتورة كل مطعم (للمقارنة عند الوصول)</h3>
-                        <span class="text-[11px] font-extrabold text-emerald-800 bg-white/90 border border-emerald-200 px-2.5 py-0.5 rounded-full">خاص بالأدمن فقط</span>
-                    </div>
-                    <div id="admin-restaurant-invoices" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">🍽️ إجمالي حسب المطعم</h3>
-                        <div id="total-by-restaurant" class="space-y-2 text-xs"></div>
-                    </div>
-                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                        <h3 class="text-sm font-black text-slate-900">🧵 إجمالي حسب الخط / القسم</h3>
-                        <div id="total-by-line" class="space-y-2 text-xs"></div>
-                    </div>
-                </div>
-                <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-emerald-400">💬 معاينة رسالة الواتساب</span>
-                        <button type="button" onclick="copyWhatsappSummary()" class="text-[11px] font-bold text-slate-300 hover:text-white underline">نسخ الكل</button>
-                    </div>
-                    <pre id="whatsapp-preview-box" class="text-xs leading-relaxed whitespace-pre-wrap font-sans text-slate-200"></pre>
-                </div>
+
+                <div id="total-stats" class="grid grid-cols-3 gap-3 text-center"></div>
+                <div id="total-restaurants-container" class="space-y-3"></div>
             </div>
         </section>
 
+        <!-- ==================== عرض السجل (مراجعة للجميع) ==================== -->
         <section id="view-history" class="hidden space-y-4">
-            <div class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h2 class="text-lg font-black text-slate-900">🗂️ سجل الطلبيات المسجلة اليوم</h2>
-                    <span id="history-count-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-extrabold"></span>
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900">سجل الطلبية</h2>
+                        <p class="text-xs text-slate-500 font-bold">مجمّع حسب الخط ومتاح للمراجعة للجميع. الحذف والمسح للأدمن فقط.</p>
+                    </div>
+                    <button type="button" id="clear-history-btn" onclick="clearAllHistory()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition">
+                        🗑️ مسح السجل وفتح الخطوط
+                    </button>
                 </div>
-                <div id="history-orders-list" class="space-y-3"></div>
+
+                <!-- ملخص حسب الخط -->
+                <div id="history-lines-summary" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                <!-- قائمة الطلبيات -->
+                <div id="history-list" class="space-y-3"></div>
             </div>
         </section>
     </main>
 
-    <!-- نوافذ حوارية -->
-    <div id="drink-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl bg-white border border-slate-200 p-5 shadow-xl space-y-4">
-            <h3 id="drink-modal-title" class="text-base font-black text-slate-900 text-center">اختر نكهة المشروب</h3>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" onclick="confirmDrinkFlavor('بيبسي')" class="py-3 rounded-2xl bg-blue-50 text-blue-900 text-sm font-black hover:bg-blue-100 transition">🥤 بيبسي</button>
-                <button type="button" onclick="confirmDrinkFlavor('ميرندا تفاح')" class="py-3 rounded-2xl bg-emerald-50 text-emerald-900 text-sm font-black hover:bg-emerald-100 transition">🍏 ميرندا تفاح</button>
-                <button type="button" onclick="confirmDrinkFlavor('سفن أب')" class="py-3 rounded-2xl bg-lime-50 text-lime-900 text-sm font-black hover:bg-lime-100 transition">🍋 سفن أب</button>
-                <button type="button" onclick="confirmDrinkFlavor('شاني')" class="py-3 rounded-2xl bg-rose-50 text-rose-900 text-sm font-black hover:bg-rose-100 transition">🍒 شاني</button>
+    <!-- نافذة مراجعة طلبية (للقراءة فقط) -->
+    <div id="order-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="preview-title" class="text-base font-black text-slate-900">تفاصيل الطلبية</h3>
+                <button type="button" onclick="closeOrderPreview()" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">إغلاق</button>
             </div>
-            <button type="button" onclick="closeDrinkModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">إلغاء</button>
+            <div id="preview-body" class="space-y-2 text-sm text-slate-700"></div>
         </div>
     </div>
 
-    <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl bg-white border border-slate-200 p-5 shadow-xl space-y-4">
-            <h3 class="text-base font-black text-slate-900 text-center">🔐 دخول الأدمن</h3>
-            <input id="admin-pass-input" type="password" placeholder="أدخل رمز الأدمن (1234)" onkeydown="if(event.key==='Enter') submitAdminAuth()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-black text-center" />
-            <div class="flex gap-2">
-                <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">إلغاء</button>
-                <button type="button" onclick="submitAdminAuth()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold">دخول</button>
+    <!-- نافذة الأدمن -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-black text-slate-900">⚙️ لوحة تحكم الأدمن</h3>
+                <button type="button" onclick="closeAdminModal()" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">إغلاق</button>
+            </div>
+
+            <!-- تسجيل الدخول بالباسورد فقط -->
+            <div id="admin-login-box" class="space-y-3">
+                <div>
+                    <label for="admin-pass-input" class="block text-xs font-black text-slate-700 mb-1">باسورد الأدمن</label>
+                    <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') loginAdmin();" placeholder="أدخل الباسورد للدخول مباشرة" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-center tracking-widest">
+                </div>
+                <button type="button" onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-black transition">دخول</button>
+            </div>
+
+            <!-- لوحة التحكم بعد الدخول -->
+            <div id="admin-panel-box" class="hidden space-y-4">
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5">
+                    <span class="text-xs font-black text-emerald-900">وضع الأدمن مفعّل</span>
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-black">خروج</button>
+                </div>
+
+                <!-- إقفال استقبال الطلبيات -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-black text-slate-900">استقبال الطلبيات</div>
+                        <div id="orders-lock-status-text" class="text-[11px] font-bold text-slate-500">مفتوح</div>
+                    </div>
+                    <button type="button" onclick="toggleOrdersLock()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black">تبديل الحالة</button>
+                </div>
+
+                <!-- حالة المطاعم -->
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-amber-900">🏪 التحكم في المطاعم المتاحة</h4>
+                    <div id="admin-restaurants-status-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- قفل وفتح الخطوط -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-slate-900">🔒 قفل وفتح الخطوط</h4>
+                    <div id="admin-lines-lock-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+                </div>
+
+                <!-- تغيير الباسورد الحالي -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-slate-900">🔑 تغيير الباسورد الذي دخلت به</h4>
+                    <div class="flex gap-2">
+                        <input id="new-admin-pass" type="text" placeholder="الباسورد الجديد" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
+                        <button type="button" onclick="changeAdminPass()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">حفظ</button>
+                    </div>
+                </div>
+
+                <!-- إضافة وتعدد باسوردات الأدمن -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+                    <h4 class="text-xs font-black text-slate-900">👥 إضافة باسورد أدمن جديد (تعدد الباسوردات)</h4>
+                    <div class="flex gap-2">
+                        <input id="add-admin-pass" type="text" onkeydown="if(event.key==='Enter') addAdminPassword();" placeholder="أدخل باسورد جديد" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
+                        <button type="button" onclick="addAdminPassword()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black">+ إضافة</button>
+                    </div>
+                    <div id="admin-passwords-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div id="cloud-setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-5 shadow-xl space-y-4">
-            <h3 class="text-base font-black text-slate-900">☁️ ربط الجروب بالسحابة</h3>
-            <p class="text-xs text-slate-600 font-bold">المزامنة السحابية مفعلة تلقائياً عبر مشروع Firebase المربوط.</p>
-            <button type="button" onclick="closeCloudSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">إغلاق</button>
-        </div>
-    </div>
+    <!-- شريط التنبيه -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-black shadow-lg"></div>
 
-    <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md"></div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        const STORAGE_KEY = 'orders_app_state_v6';
+        const DEVICE_ID_KEY = 'orders_app_device_id_v1';
 
         const LINES = [
-            { id: 'line_1', name: 'الخط 1' }, { id: 'line_2', name: 'الخط 2' }, { id: 'line_3', name: 'الخط 3' },
-            { id: 'line_4', name: 'الخط 4' }, { id: 'line_5', name: 'الخط 5' }, { id: 'akwab_line', name: 'خط أكواب' },
-            { id: 'security', name: 'أمن وسلامة' }, { id: 'warehouse', name: 'مخزن' }, { id: 'desalination', name: 'محطة تحلية' }, { id: 'quality', name: 'جودة' },
-            { id: 'general_supervisor', name: 'المشرف العام ومساعديه' }
+            'الخط 1',
+            'الخط 2',
+            'الخط 3 + 4',
+            'الخط 5',
+            'خط الأكواب',
+            'الأمن والسلامة',
+            'محطة التحلية',
+            'الجودة',
+            'المخزن',
+            'المشرف العام ومساعديه'
         ];
 
-        const RESTAURANTS = [
-            { id: 'semaforo', name: 'سيمافرو', icon: '🚦', items: [
-                { id: 'sem_maqlouba_chicken', name: 'مقلوبة دجاج', price: 20 },
-                { id: 'sem_maqlouba_kabab', name: 'مقلوبة كباب', price: 21 },
-                { id: 'sem_maqlouba_chicken_extra', name: 'مقلوبة دجاج اكسترا', price: 23 },
-                { id: 'sem_maqlouba_kabab_extra', name: 'مقلوبة كباب اكسترا', price: 24 },
-                { id: 'sem_baket_chicken', name: 'باكيت دجاج', price: 25 },
-                { id: 'sem_baket_kabab', name: 'باكيت كباب', price: 26 },
-                { id: 'sem_wraps_chicken', name: 'لفائف دجاج', price: 21 },
-                { id: 'sem_wraps_chicken_extra', name: 'لفائف دجاج اكسترا', price: 22 },
-                { id: 'sem_souffle_chicken', name: 'سفلي دجاج', price: 23 },
-                { id: 'sem_moshtaala_chicken', name: 'مشتعلة دجاج', price: 26 },
-                { id: 'sem_moshtaala_kabab', name: 'مشتعلة كباب', price: 27 }
-            ]},
-            { id: 'pizza_mio', name: 'بيتزا ميو', icon: '🍕', items: [
-                { id: 'mio_margherita', name: 'مارغريتا', price: 20 },
-                { id: 'mio_italia', name: 'إيطاليا', price: 21 },
-                { id: 'mio_smokey', name: 'سموكي', price: 23 },
-                { id: 'mio_combo', name: 'كمبو', price: 23 },
-                { id: 'mio_nachos', name: 'ناتشوز', price: 23 },
-                { id: 'mio_heat_wave', name: 'الحرارة العالية', price: 23 },
-                { id: 'mio_grand_meat', name: 'جراند ميت', price: 23 },
-                { id: 'mio_grilled_veg', name: 'خضار مشوية', price: 21 },
-                { id: 'mio_garden_delight', name: 'حديقة', price: 21 },
-                { id: 'mio_complete_veg', name: 'الخضروات الكاملة', price: 21 },
-                { id: 'mio_spicy_veg', name: 'خضروات حارة', price: 21 },
-                { id: 'mio_funghi', name: 'فانجي', price: 21 },
-                { id: 'mio_olivia', name: 'أوليفيا', price: 21 }
-            ]},
-            { id: 'take_away_broasted', name: 'تيك أواي بروستد', icon: '🍗', items: [
-                { id: 'tab_zinger', name: 'زنجر', price: 15 },
-                { id: 'tab_malak_burger', name: 'ملك برجر', price: 12 },
-                { id: 'tab_burger_zaman_cheese', name: 'برجر زمان بالجبنة', price: 9 },
-                { id: 'tab_burger_zaman_adi', name: 'برجر زمان عادي', price: 8 },
-                { id: 'tab_classic_burger', name: 'كلاسيك برجر', price: 13 },
-                { id: 'tab_twister', name: 'تويستر', price: 17 },
-                { id: 'tab_crispy', name: 'كرسبي', price: 16 },
-                { id: 'tab_escalope_sand', name: 'سندوتش سكالوب', price: 15 },
-                { id: 'tab_escalope_tortilla', name: 'سكالوب تورتيلا', price: 18 },
-                { id: 'tab_fino', name: 'فينو', price: 23 },
-                { id: 'tab_tacos_fakhad', name: 'تاكوس فخاد', price: 24 },
-                { id: 'tab_tacos_kabda', name: 'تاكوس كبدة', price: 28 },
-                { id: 'tab_meal_2_leg', name: 'وجبة 2 قطع فخذ', price: 27 },
-                { id: 'tab_meal_3_pieces', name: 'وجبة 3 قطع', price: 32 },
-                { id: 'tab_meal_4_pieces', name: 'وجبة 4 قطع', price: 38 },
-                { id: 'tab_meal_6_pieces', name: 'وجبة 6 قطع', price: 60 },
-                { id: 'tab_meal_9_pieces', name: 'وجبة 9 قطع', price: 82 },
-                { id: 'tab_meal_12_pieces', name: 'وجبة عائلية 12 قطعة', price: 110 },
-                { id: 'tab_meal_strips_5', name: 'وجبة ستريس 5 قطع', price: 40 },
-                { id: 'tab_meal_strips_3', name: 'وجبة ستريس 3 قطع', price: 28 },
-                { id: 'tab_add_rice_plate', name: 'صحن أرز', price: 5 },
-                { id: 'tab_add_fries_big', name: 'صحن بطاطا كبير', price: 10 },
-                { id: 'tab_add_fries_small', name: 'صحن بطاطا صغير', price: 6 },
-                { id: 'tab_add_kentucky_piece', name: 'قطعة كنتاكي', price: 7 },
-                { id: 'tab_add_strips_piece', name: 'قطعة ستريس', price: 5 },
-                { id: 'tab_add_coleslaw', name: 'سلطة كول سلو', price: 3 },
-                { id: 'tab_add_rice_cheese_ball', name: 'كرة الأرز بالجبنة', price: 5 },
-                { id: 'tab_add_cheese', name: 'جبنة', price: 1 },
-                { id: 'tab_add_sauce', name: 'صوص', price: 1 }
-            ]},
-            { id: 'beit_al_ikhtiyar', name: 'بيت الاختيار', icon: '🥩', items: [
-                { id: 'bi_kabab_meat_sand', name: 'كباب لحم (وطني)', price: 14 },
-                { id: 'bi_kabab_orfali_sand', name: 'كباب أورفلي', price: 18 },
-                { id: 'bi_kabab_chicken_sand', name: 'كباب دجاج', price: 12 },
-                { id: 'bi_shish_taouk_sand', name: 'شيش طاووق', price: 13 },
-                { id: 'bi_shish_taouk_cheese_sand', name: 'شيش طاووق بالجبنة', price: 14 },
-                { id: 'bi_shish_meat_sand', name: 'شيش لحم (خروف وطني)', price: 18 },
-                { id: 'bi_shish_kabda_sand', name: 'شيش كبدة (وطني)', price: 22 },
-                { id: 'bi_merguez_sand', name: 'مرقاز (وطني)', price: 12 },
-                { id: 'bi_shawarma_chicken', name: 'شاورما دجاج عادية', price: 12 },
-                { id: 'bi_shawarma_chicken_cheese', name: 'شاورما دجاج بالجبنة', price: 13 },
-                { id: 'bi_shawarma_meat', name: 'شاورما لحم (وطني)', price: 18 },
-                { id: 'bi_shawarma_meat_cheese', name: 'شاورما لحم (وطني) بالجبنة', price: 19 },
-                { id: 'bi_shawarma_arabi_chicken', name: 'شاورما عربي دجاج', price: 16 },
-                { id: 'bi_shawarma_arabi_chicken_cheese', name: 'شاورما عربي دجاج جبنة', price: 17 },
-                { id: 'bi_shawarma_arabi_meat', name: 'شاورما عربي لحم (وطني)', price: 26 },
-                { id: 'bi_shawarma_arabi_meat_cheese', name: 'شاورما عربي لحم (وطني) بالجبنة', price: 27 },
-                { id: 'bi_meal_quarter_leg', name: 'ربع (فخذ) دجاجة', price: 21 },
-                { id: 'bi_meal_quarter_breast', name: 'ربع (صدر) دجاجة', price: 22 },
-                { id: 'bi_meal_half_chicken', name: 'نصف دجاجة', price: 29 },
-                { id: 'bi_meal_wings_2', name: 'وجبة جوانح (2 سيخ)', price: 26 },
-                { id: 'bi_meal_mixed_3', name: 'مشكل (3 سيخ)', price: 43 },
-                { id: 'bi_meal_kabab_meat_2', name: 'وجبة كباب لحم (2 سيخ)', price: 45 },
-                { id: 'bi_meal_kabab_chicken_2', name: 'وجبة كباب دجاج (2 سيخ)', price: 37 },
-                { id: 'bi_meal_taouk_2', name: 'وجبة شيش طاووق (2 سيخ)', price: 39 },
-                { id: 'bi_meal_kabda_2', name: 'وجبة كبدة (2 سيخ)', price: 65 },
-                { id: 'bi_meal_merguez_2', name: 'وجبة مرقاز (2 سيخ)', price: 40 },
-                { id: 'bi_meal_kofta_cheese', name: 'وجبة كفتة دجاج بالجبنة', price: 62 },
-                { id: 'bi_meal_shawarma_chicken_sm', name: 'وجبة شاورما دجاج صغيرة', price: 39 },
-                { id: 'bi_meal_shawarma_chicken_lg', name: 'وجبة شاورما دجاج كبيرة', price: 49 },
-                { id: 'bi_pastry_maqlouba', name: 'مقلوبة دجاج', price: 26 },
-                { id: 'bi_pastry_baket', name: 'باكيت دجاج', price: 26 },
-                { id: 'bi_pastry_wraps', name: 'لفائف دجاج', price: 26 },
-                { id: 'bi_pastry_lebanese', name: 'لباني دجاج', price: 26 },
-                { id: 'bi_pastry_calzone', name: 'كلزوني دجاج', price: 26 },
-                { id: 'bi_pizza_margherita', name: 'بيتزا مارغرينا', price: 17 },
-                { id: 'bi_pizza_veg', name: 'بيتزا خضرة', price: 18 },
-                { id: 'bi_pizza_salami', name: 'بيتزا سلامي', price: 19 },
-                { id: 'bi_pizza_chicken', name: 'بيتزا دجاج', price: 25 },
-                { id: 'bi_pizza_tuna', name: 'بيتزا تن', price: 20 },
-                { id: 'bi_sfiha_meat_sm', name: 'صفيحة لحم صغيرة', price: 13 },
-                { id: 'bi_sfiha_meat_cheese_sm', name: 'صفيحة لحم بالجبنة صغيرة', price: 17 },
-                { id: 'bi_sfiha_cheese_sm', name: 'صفيحة جبنة صغيرة', price: 11 },
-                { id: 'bi_side_lentil', name: 'شربة عدس', price: 12 },
-                { id: 'bi_side_kubba_grilled', name: 'كبة مشوية', price: 11 },
-                { id: 'bi_side_kubba_fried', name: 'كبة مقلية', price: 11 },
-                { id: 'bi_side_fries_sm', name: 'صحن بطاطا صغير', price: 13 },
-                { id: 'bi_side_fries_lg', name: 'صحن بطاطا كبير', price: 18 },
-                { id: 'bi_side_rice_sm', name: 'صحن أرز صغير', price: 15 },
-                { id: 'bi_side_rice_lg', name: 'صحن أرز كبير', price: 20 }
-            ]},
-            { id: 'other_drinks', name: 'طلبات أخرى', icon: '🥤', items: [
-                { id: 'drink_1l', name: 'مشروب لتر', price: 0, isDrink: true }, { id: 'drink_2l', name: 'مشروب لترين', price: 0, isDrink: true }
-            ]}
-        ];
-
-        const FB_CONFIG = {
-            apiKey: "AIzaSyBRhLsTBOQozaNtdQkx4y5tzY1ZePxWnO4",
-            authDomain: "esmailzaid-6f6f1.firebaseapp.com",
-            projectId: "esmailzaid-6f6f1",
-            storageBucket: "esmailzaid-6f6f1.firebasestorage.app",
-            messagingSenderId: "742345705391",
-            appId: "1:742345705391:web:c5467082b9012d38d8d15a"
+        const RESTAURANTS = {
+            'Pizza Mio': {
+                main: [
+                    'مارغريتا (20 د.ل)',
+                    'إيطاليا (21 د.ل)',
+                    'سموكي (23 د.ل)',
+                    'كمبو (23 د.ل)',
+                    'ناتشوز (23 د.ل)',
+                    'الحرارة العالية (23 د.ل)',
+                    'جراند ميت (23 د.ل)',
+                    'خضار مشوية (21 د.ل)',
+                    'حديقة (21 د.ل)',
+                    'الخضروات الكاملة (21 د.ل)',
+                    'خضروات حارة (21 د.ل)',
+                    'فانجي (21 د.ل)',
+                    'أوليفيا (21 د.ل)'
+                ],
+                extras: []
+            },
+            'سيمافرو': {
+                main: [
+                    'مقلوبة دجاج (20 د.ل)',
+                    'مقلوبة كباب (21 د.ل)',
+                    'مقلوبة دجاج اكسترا (23 د.ل)',
+                    'مقلوبة كباب اكسترا (24 د.ل)',
+                    'باكيت دجاج (25 د.ل)',
+                    'باكيت كباب (26 د.ل)',
+                    'لفائف دجاج (21 د.ل)',
+                    'لفائف دجاج اكسترا (22 د.ل)',
+                    'سفلي دجاج (23 د.ل)',
+                    'مشتعلة دجاج (26 د.ل)',
+                    'مشتعلة كباب (27 د.ل)'
+                ],
+                extras: []
+            },
+            'تيك أوي بروستد': {
+                main: [
+                    'زنجر (15 د.ل)',
+                    'ماك برجر (12 د.ل)',
+                    'برجر زمان بالجبنة (9 د.ل)',
+                    'برجر زمان عادي (8 د.ل)',
+                    'كلاسيك برجر (13 د.ل)',
+                    'تويستر (17 د.ل)',
+                    'كرسبي (16 د.ل)',
+                    'سندوتش سكالوب (15 د.ل)',
+                    'سكالوب تورتيلا (18 د.ل)',
+                    'الفينيو (23 د.ل)',
+                    'تاكوس فخاد (24 د.ل)',
+                    'تاكوس كبدة (24 د.ل)',
+                    'وجبة 2 قطع شخص واحد (27 د.ل)',
+                    'وجبة 3 قطع (32 د.ل)',
+                    'وجبة 4 قطع (38 د.ل)',
+                    'وجبة 6 قطع (60 د.ل)',
+                    'وجبة 9 قطع (82 د.ل)',
+                    'وجبة عائلية 12 قطعة (110 د.ل)',
+                    'وجبة ستربس 5 قطع (40 د.ل)',
+                    'وجبة ستربس 3 قطع (28 د.ل)'
+                ],
+                extras: [
+                    'قطعة كنتاكي (7 د.ل)',
+                    'صحن بطاطا صغير (6 د.ل)',
+                    'سلطة كول سلو (3 د.ل)',
+                    'كرة الأرز بالجبنة (5 د.ل)',
+                    'صوص (1 د.ل)',
+                    'صحن أرز (5 د.ل)',
+                    'صحن بطاطا كبير (10 د.ل)',
+                    'قطعة ستربس (5 د.ل)',
+                    'جبنة (1 د.ل)'
+                ]
+            },
+            'بيت الختيار': {
+                main: [
+                    'كباب لحم (وطني) (14 د.ل)',
+                    'كباب أورفلي (18 د.ل)',
+                    'كباب بيت الختيار (60 د.ل)',
+                    'كباب دجاج (12 د.ل)',
+                    'شيش طاووق (13 د.ل)',
+                    'شيش طاووق بالجبنة (14 د.ل)',
+                    'شيش طاووق بيت الختيار (55 د.ل)',
+                    'شيش لحم (خروف وطني) (18 د.ل)',
+                    'شيش كبدة (وطني) (22 د.ل)',
+                    'مرقاز (وطني) (12 د.ل)',
+                    'شاورما دجاج عادية (12 د.ل)',
+                    'شاورما دجاج بالجبنة (13 د.ل)',
+                    'شاورما لحم (وطني) (18 د.ل)',
+                    'شاورما لحم (وطني) بالجبنة (19 د.ل)',
+                    'شاورما عربي دجاج (16 د.ل)',
+                    'شاورما عربي دجاج جبنة (17 د.ل)',
+                    'شاورما عربي لحم (وطني) (26 د.ل)',
+                    'شاورما عربي لحم (وطني) بالجبنة (27 د.ل)',
+                    'شاورما عربي عائلية دجاج (69 د.ل)',
+                    'شاورما عربي عائلية لحم وطني (120 د.ل)',
+                    'شاورما عربي عائلي مكس (125 د.ل)',
+                    'وجبة شاورما دجاج صغيرة (39 د.ل)',
+                    'وجبة شاورما دجاج كبيرة (49 د.ل)',
+                    'وجبة شاورما لحم (وطني) صغيرة (60 د.ل)',
+                    'وجبة شاورما لحم (وطني) كبيرة (80 د.ل)',
+                    'ربع (فخذ) دجاجة (21 د.ل)',
+                    'ربع (صدر) دجاجة (22 د.ل)',
+                    'نصف دجاجة (29 د.ل)',
+                    'دجاجة تامة (58 د.ل)',
+                    'وجبة جوانح (2 سيخ) (26 د.ل)',
+                    'مشكل (3 سيخ) (43 د.ل)',
+                    'مشكل (5 سيخ) (75 د.ل)',
+                    'وجبة كباب لحم (وطني) (2 سيخ) (45 د.ل)',
+                    'وجبة كباب لحم (وطني) (3 سيخ) (59 د.ل)',
+                    'وجبة كباب أورفلي (3 سيخ) (79 د.ل)',
+                    'وجبة كباب دجاج (2 سيخ) (37 د.ل)',
+                    'وجبة كباب دجاج (3 سيخ) (49 د.ل)',
+                    'وجبة شيش طاووق (2 سيخ) (39 د.ل)',
+                    'وجبة شيش طاووق (3 سيخ) (49 د.ل)',
+                    'وجبة شيش لحم (خروف وطني) (2 سيخ) (53 د.ل)',
+                    'وجبة شيش لحم (خروف وطني) (3 سيخ) (70 د.ل)',
+                    'وجبة كبدة (وطني) (2 سيخ) (65 د.ل)',
+                    'وجبة كبدة (وطني) (3 سيخ) (87 د.ل)',
+                    'وجبة مرقاز (وطني) (2 سيخ) (40 د.ل)',
+                    'وجبة مرقاز (وطني) (3 سيخ) (52 د.ل)',
+                    'وجبة كفتة دجاج بالجبنة (62 د.ل)',
+                    'وجبة كفتة لحم بالجبنة (وطني) (73 د.ل)',
+                    'صفيحة لحم صغيرة (13 د.ل)',
+                    'صفيحة لحم كبيرة (29 د.ل)',
+                    'صفيحة لحم بالجبنة صغيرة (17 د.ل)',
+                    'صفيحة لحم بالجبنة كبيرة (35 د.ل)',
+                    'صفيحة جبنة صغيرة (11 د.ل)',
+                    'صفيحة جبنة كبيرة (25 د.ل)',
+                    'بوكس صفيحة مشكل (35 د.ل)',
+                    'مقلوبة دجاج (26 د.ل)',
+                    'باكيت دجاج (26 د.ل)',
+                    'لفائف دجاج (26 د.ل)',
+                    'لباني دجاج (26 د.ل)',
+                    'كلزوني دجاج (26 د.ل)',
+                    'بيتزا مارغريتا (17 د.ل)',
+                    'بيتزا خضرة (18 د.ل)',
+                    'بيتزا فقاع (19 د.ل)',
+                    'بيتزا دجاج (25 د.ل)',
+                    'بيتزا تن (20 د.ل)'
+                ],
+                extras: [
+                    'إضافة جبنة (1 د.ل)',
+                    'شربة عدس (12 د.ل)',
+                    'كبة مشوية (11 د.ل)',
+                    'كبة مقلية (11 د.ل)',
+                    'صحن بطاطا صغير (13 د.ل)',
+                    'صحن بطاطا كبير (18 د.ل)',
+                    'صحن أرز صغير (15 د.ل)',
+                    'صحن أرز كبير (20 د.ل)',
+                    'سلطة صحن صغير (نوعين) (12 د.ل)',
+                    'سلطة صحن وسط (4 أنواع) (24 د.ل)',
+                    'سلطة صحن كبير (8 أنواع) (44 د.ل)'
+                ]
+            }
         };
-        const DOC_PATH = "artifacts/factory-group-orders/public/data/group_orders/main_group";
-        const STORAGE_KEY = "factory_orders_ready_v1";
 
-        let orders = [], lineStaff = {}, restaurantAvailability = {}, ordersLocked = false;
-        let selectedLineId = null, reviewLineId = LINES[0].id;
-        let cart = [], editingOrderId = null, activeRestaurantId = RESTAURANTS[0].id, pendingDrinkItem = null;
-        let adminUnlocked = false, pendingAdminTab = 'total', db = null, docRef = null, isRemote = false, resetPending = false;
+        const DRINKS_1L = ['بيبسي', 'ميرندا', 'سفن أب', 'تفاح', 'شاني'];
+        const DRINKS_2L = ['بيبسي', 'ميرندا', 'سفن أب', 'تفاح', 'شاني'];
 
-        function defaultAvailability() {
-            const map = {};
-            RESTAURANTS.forEach(r => { map[r.id] = true; });
-            return map;
-        }
+        let state = {
+            view: 'order',
+            orderStep: 1,
+            selectedLine: 'الخط 1',
+            peopleCount: 1,
+            selectedRestaurant: 'Pizza Mio',
+            mainItems: [],
+            extraItems: [],
+            cartByRestaurant: {},
+            drinks1L: [],
+            drinks2L: [],
+            notes: '',
+            orders: [],
+            adminPasswords: ['1234'],
+            currentAdminPass: '',
+            loggedInAdmin: false,
+            ordersClosed: false,
+            closedRestaurants: {},
+            lockedLines: {},
+            lineOwners: {}
+        };
 
-        function todayKey() { return new Date().toISOString().slice(0, 10); }
-        function toast(msg, type = 'info') {
-            const c = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const cls = type === 'success' ? 'bg-emerald-900 text-white' : type === 'error' ? 'bg-rose-900 text-white' : type === 'warn' ? 'bg-amber-900 text-white' : 'bg-slate-900 text-white';
-            el.className = `toast-anim rounded-2xl px-4 py-2.5 text-xs font-extrabold shadow-xl ${cls}`;
-            el.textContent = msg;
-            c.appendChild(el);
-            setTimeout(() => el.remove(), 2600);
+        function getDeviceId() {
+            try {
+                let id = localStorage.getItem(DEVICE_ID_KEY);
+                if (!id) {
+                    id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                    localStorage.setItem(DEVICE_ID_KEY, id);
+                }
+                return id;
+            } catch {
+                return 'dev_fallback';
+            }
         }
 
         function saveLocal() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ day: todayKey(), orders, lineStaff, restaurantAvailability, ordersLocked })); } catch {}
+            try {
+                const toSave = { ...state, loggedInAdmin: false, currentAdminPass: '' };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {
+                console.error('saveLocal error:', e);
+            }
         }
+
         function loadLocal() {
-            restaurantAvailability = defaultAvailability();
             try {
-                const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (raw && raw.day === todayKey()) {
-                    orders = Array.isArray(raw.orders) ? raw.orders : [];
-                    lineStaff = raw.lineStaff || {};
-                    restaurantAvailability = { ...defaultAvailability(), ...(raw.restaurantAvailability || {}) };
-                    ordersLocked = Boolean(raw.ordersLocked);
-                }
-            } catch {}
-        }
-
-        async function syncCloud() {
-            saveLocal();
-            if (isRemote || !docRef) return;
-            try {
-                await setDoc(docRef, { day: todayKey(), orders, lineStaff, restaurantAvailability, ordersLocked, updatedAt: Date.now() }, { merge: true });
-            } catch {}
-        }
-
-        async function initCloud() {
-            const badgeText = document.getElementById('cloud-status-text');
-            const dot = document.getElementById('cloud-dot');
-            try {
-                const app = initializeApp(FB_CONFIG);
-                const auth = getAuth(app);
-                await signInAnonymously(auth);
-                db = getFirestore(app);
-                const parts = DOC_PATH.split('/');
-                docRef = doc(db, parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
-                badgeText.textContent = 'متصل بالسحابة';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                onSnapshot(docRef, (snap) => {
-                    if (!snap.exists()) return;
-                    const d = snap.data();
-                    if (d.day !== todayKey()) return;
-                    isRemote = true;
-                    orders = Array.isArray(d.orders) ? d.orders : [];
-                    lineStaff = d.lineStaff || {};
-                    restaurantAvailability = { ...defaultAvailability(), ...(d.restaurantAvailability || {}) };
-                    ordersLocked = Boolean(d.ordersLocked);
-                    saveLocal();
-                    renderAll();
-                    isRemote = false;
-                }, () => {
-                    badgeText.textContent = 'وضع محلي';
-                    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                });
-            } catch {
-                badgeText.textContent = 'وضع محلي';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    loggedInAdmin: false,
+                    currentAdminPass: '',
+                    adminPasswords: Array.isArray(parsed.adminPasswords) && parsed.adminPasswords.length
+                        ? parsed.adminPasswords
+                        : ['1234'],
+                    cartByRestaurant: parsed.cartByRestaurant || {},
+                    closedRestaurants: parsed.closedRestaurants || {},
+                    lockedLines: parsed.lockedLines || {},
+                    lineOwners: parsed.lineOwners || {},
+                    orders: Array.isArray(parsed.orders) ? parsed.orders : []
+                };
+            } catch (e) {
+                console.error('loadLocal error:', e);
             }
         }
 
-        function switchTab(t) {
-            ['orders', 'total', 'history'].forEach(k => {
-                document.getElementById(`view-${k}`).classList.toggle('hidden', k !== t);
-                const btn = document.getElementById(`tab-${k}`);
-                btn.className = k === t
-                    ? 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-2xs'
-                    : 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 hover:bg-white/60';
-            });
-            if (t === 'total') renderTotal();
-            if (t === 'history') renderHistory();
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
-        function handleAdminTabClick(t) {
-            if (adminUnlocked) return switchTab(t);
-            pendingAdminTab = t;
-            document.getElementById('admin-pass-input').value = '';
-            document.getElementById('admin-auth-modal').classList.remove('hidden');
-        }
-        function closeAdminAuthModal() { document.getElementById('admin-auth-modal').classList.add('hidden'); }
-        function submitAdminAuth() {
-            const code = document.getElementById('admin-pass-input').value.trim();
-            if (code !== '1234' && code !== 'ADMIN123') return toast('رمز الأدمن غير صحيح', 'error');
-            adminUnlocked = true;
-            closeAdminAuthModal();
-            switchTab(pendingAdminTab);
-        }
-        function toggleAdminLock() { adminUnlocked = false; switchTab('orders'); }
-
-        function selectLine(id) {
-            selectedLineId = id;
-            reviewLineId = id;
-            document.getElementById('line-staff-input').value = lineStaff[id] || '';
-            renderAll();
-        }
-        function handleStaffCountInput(v) {
-            if (!selectedLineId) return toast('اختر الخط أولاً', 'warn');
-            const n = Math.max(1, Math.min(100, Number(v) || 0));
-            if (!v) delete lineStaff[selectedLineId];
-            else lineStaff[selectedLineId] = n;
-            syncCloud();
-            renderAll();
-        }
-
-        function renderLines() {
-            const grid = document.getElementById('lines-grid');
-            grid.innerHTML = LINES.map(l => {
-                const active = selectedLineId === l.id;
-                const cnt = orders.filter(o => o.lineId === l.id).length;
-                return `<button type="button" onclick="selectLine('${l.id}')" class="p-3 rounded-2xl border text-right transition ${active ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-400/50' : cnt ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-white'}">
-                    <div class="text-xs sm:text-sm font-black">${l.name}</div>
-                    <div class="text-[10px] font-bold text-slate-500">${cnt ? `✅ طلب (${cnt})` : 'لا توجد طلبيات'}</div>
-                </button>`;
-            }).join('');
-        }
-
-        function selectRestaurant(id) {
-            activeRestaurantId = id;
-            renderRestaurants();
-            renderMenu();
-        }
-
-        function renderRestaurants() {
-            const tabs = document.getElementById('restaurants-tabs');
-            const availableRestaurants = RESTAURANTS.filter(r => restaurantAvailability[r.id] !== false);
-            const hiddenCount = RESTAURANTS.length - availableRestaurants.length;
-
-            if (availableRestaurants.length && !availableRestaurants.some(r => r.id === activeRestaurantId)) {
-                activeRestaurantId = availableRestaurants[0].id;
-            }
-
-            const note = document.getElementById('hidden-restaurants-note');
-            if (hiddenCount > 0) {
-                note.textContent = `تم إخفاء ${hiddenCount} مطعم غير متاح حالياً من قِبل الأدمن.`;
-                note.classList.remove('hidden');
-            } else {
-                note.classList.add('hidden');
-            }
-
-            if (!availableRestaurants.length) {
-                tabs.innerHTML = '<div class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2.5 w-full text-center">لا توجد مطاعم متاحة حالياً</div>';
-                return;
-            }
-
-            tabs.innerHTML = availableRestaurants.map(r => {
-                const active = r.id === activeRestaurantId;
-                return `<button type="button" onclick="selectRestaurant('${r.id}')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap border flex items-center gap-1.5 transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300'}">
-                    <span>${r.icon} ${r.name}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/15 text-white' : 'bg-emerald-100 text-emerald-800'}">متاح</span>
-                </button>`;
-            }).join('');
-        }
-
-        function renderMenu() {
-            const availableRestaurants = RESTAURANTS.filter(r => restaurantAvailability[r.id] !== false);
-            const availableCount = availableRestaurants.length;
-            document.getElementById('menu-items-count-badge').textContent = `${availableCount} من ${RESTAURANTS.length} مطاعم متاحة`;
-
-            const rest = availableRestaurants.find(r => r.id === activeRestaurantId) || availableRestaurants[0];
-            if (!rest) {
-                document.getElementById('menu-items-grid').innerHTML = '<div class="col-span-full text-center text-xs font-extrabold text-slate-500 py-8">جميع المطاعم مغلقة حالياً.</div>';
-                return;
-            }
-
-            document.getElementById('menu-items-grid').innerHTML = rest.items.map(it => {
-                const disabled = ordersLocked;
-                return `<button type="button" ${disabled ? 'disabled' : ''} onclick="onMenuClick('${rest.id}','${it.id}')" class="p-3 rounded-2xl border text-right flex items-center justify-between gap-2 transition ${disabled ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed' : 'border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/30'}">
-                    <span class="text-xs sm:text-sm font-extrabold text-slate-900">${it.name}</span>
-                    <span class="text-xs font-black ${it.isDrink ? 'text-sky-700' : 'text-emerald-700'}">${it.isDrink ? 'مشروب' : `${it.price.toFixed(2)} د.ل`}</span>
-                </button>`;
-            }).join('');
-        }
-
-        function onMenuClick(rId, itemId) {
-            if (ordersLocked) return toast('الطلبيات مغلقة', 'error');
-            const rest = RESTAURANTS.find(r => r.id === rId);
-            if (!rest) return;
-            if (restaurantAvailability[rest.id] === false) return toast(`${rest.name} غير متاح حالياً`, 'error');
-            const item = rest.items.find(x => x.id === itemId);
-            if (!item) return;
-
-            if (!selectedLineId) return toast('اختر الخط أو القسم من الخطوة الأولى أولاً', 'warn');
-            if (!lineStaff[selectedLineId]) return toast('أدخل عدد الأشخاص في الخط أولاً', 'warn');
-
-            if (item.isDrink) {
-                pendingDrinkItem = { rId: rest.id, rName: rest.name, ...item };
-                document.getElementById('drink-modal-title').textContent = `اختر نكهة (${item.name})`;
-                document.getElementById('drink-modal').classList.remove('hidden');
-                return;
-            }
-            addCart({ key: `${rest.id}__${item.id}`, rId: rest.id, rName: rest.name, name: item.name, price: item.price, qty: 1, isDrink: false, isCash: false });
-        }
-
-        function closeDrinkModal() { pendingDrinkItem = null; document.getElementById('drink-modal').classList.add('hidden'); }
-        function confirmDrinkFlavor(flavor) {
-            if (!pendingDrinkItem) return;
-            const it = pendingDrinkItem;
-            addCart({ key: `${it.rId}__${it.id}__${flavor}`, rId: it.rId, rName: it.rName, name: `${it.name} - ${flavor}`, price: 0, qty: 1, isDrink: true, isCash: false });
-            closeDrinkModal();
-        }
-        function addManualCashToCart() {
-            if (ordersLocked) return toast('الطلبيات مغلقة', 'error');
-            if (!selectedLineId || !lineStaff[selectedLineId]) return toast('اختر الخط وحدد عدد الأشخاص أولاً', 'warn');
-            const amt = Number(document.getElementById('manual-cash-input').value || 0);
-            if (amt <= 0) return toast('أدخل مبلغاً صحيحاً', 'warn');
-            addCart({ key: `cash_${Date.now()}`, rId: 'cash', rName: 'فلوس', name: `فلوس (${amt.toFixed(2)} د.ل)`, price: amt, qty: 1, isDrink: false, isCash: true });
-            document.getElementById('manual-cash-input').value = '';
-        }
-        function addCart(item) {
-            const ex = cart.find(c => c.key === item.key);
-            if (ex) ex.qty += 1; else cart.push(item);
-            renderCart();
-            toast(`تمت إضافة: ${item.name}`, 'success');
-        }
-        function changeQty(i, d) {
-            cart[i].qty += d;
-            if (cart[i].qty <= 0) cart.splice(i, 1);
-            renderCart();
-        }
-        function renderCart() {
-            const list = document.getElementById('cart-items-list');
-            list.innerHTML = cart.length ? cart.map((c, i) => `<div class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <div class="text-xs font-extrabold">${c.name} <span class="text-emerald-700">(${(c.price * c.qty).toFixed(2)} د.ل)</span></div>
-                <div class="flex items-center gap-1">
-                    <button type="button" onclick="changeQty(${i},-1)" class="w-7 h-7 rounded-lg bg-white border font-black">-</button>
-                    <span class="w-6 text-center text-xs font-black">${c.qty}</span>
-                    <button type="button" onclick="changeQty(${i},1)" class="w-7 h-7 rounded-lg bg-white border font-black">+</button>
-                </div>
-            </div>`).join('') : '<div class="text-center text-xs text-slate-400 font-bold py-4">السلة فارغة</div>';
-            const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-            document.getElementById('cart-total-display').textContent = `${total.toFixed(2)} د.ل`;
-
-            const staff = selectedLineId ? (lineStaff[selectedLineId] || 0) : 0;
-            const committed = orders.filter(o => o.lineId === selectedLineId && o.id !== editingOrderId).reduce((s, o) => s + o.items.filter(i => !i.isDrink && !i.isCash).reduce((a, b) => a + b.qty, 0), 0);
-            const draft = cart.filter(i => !i.isDrink && !i.isCash).reduce((a, b) => a + b.qty, 0);
-            document.getElementById('quota-staff-display').textContent = staff ? `${staff} شخص` : 'غير محدد';
-            document.getElementById('quota-used-display').textContent = `${committed + draft}`;
-            document.getElementById('quota-remaining-display').textContent = staff ? `${Math.max(0, staff - (committed + draft))}` : '0';
-            document.getElementById('cancel-edit-btn').classList.toggle('hidden', !editingOrderId);
-            document.getElementById('submit-order-btn').textContent = editingOrderId ? '💾 حفظ التعديل' : '✅ اعتماد الطلبية';
-        }
-
-        function submitCurrentOrder() {
-            if (ordersLocked) return toast('الطلبيات مغلقة', 'error');
-            if (!selectedLineId || !lineStaff[selectedLineId]) return toast('اختر الخط وحدد عدد الأشخاص أولاً', 'warn');
-            if (!cart.length) return toast('السلة فارغة', 'warn');
-            const name = document.getElementById('customer-name-input').value.trim() || 'مشارك';
-            const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-            const lineName = LINES.find(l => l.id === selectedLineId)?.name || '';
-            if (editingOrderId) {
-                const idx = orders.findIndex(o => o.id === editingOrderId);
-                if (idx !== -1) orders[idx] = { ...orders[idx], lineId: selectedLineId, lineName, customerName: name, items: [...cart], totalAmount: total, updatedAt: Date.now() };
-                editingOrderId = null;
-            } else {
-                orders.push({ id: `ord_${Date.now()}`, lineId: selectedLineId, lineName, customerName: name, items: [...cart], totalAmount: total, createdAt: Date.now() });
-            }
-            cart = [];
-            document.getElementById('customer-name-input').value = '';
-            syncCloud();
-            renderAll();
-            toast('تم اعتماد الطلبية', 'success');
-        }
-        function cancelEditingOrder() { editingOrderId = null; cart = []; renderCart(); }
-
-        function renderReview() {
-            document.getElementById('review-lines-bar').innerHTML = LINES.map(l => `<button type="button" onclick="reviewLineId='${l.id}';renderReview();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${reviewLineId === l.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-200'}">${l.name}</button>`).join('');
-            const list = orders.filter(o => o.lineId === reviewLineId);
-            document.getElementById('line-review-content').innerHTML = list.length ? list.map(o => `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 mb-2 flex items-center justify-between gap-2">
-                <div>
-                    <div class="text-xs font-black">${o.customerName} <span class="text-emerald-700">(${o.totalAmount.toFixed(2)} د.ل)</span></div>
-                    <div class="text-xs text-slate-600">${o.items.map(i => `${i.name} × ${i.qty}`).join('، ')}</div>
-                </div>
-                ${!ordersLocked ? `<div class="flex gap-1"><button type="button" onclick="editOrd('${o.id}')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-extrabold">تعديل</button><button type="button" onclick="delOrd('${o.id}')" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold">حذف</button></div>` : ''}
-            </div>`).join('') : '<div class="text-xs text-slate-400 font-bold py-4 text-center">لا توجد طلبيات لهذا الخط</div>';
-        }
-        function editOrd(id) {
-            const o = orders.find(x => x.id === id);
-            if (!o) return;
-            editingOrderId = o.id; selectedLineId = o.lineId; cart = [...o.items];
-            document.getElementById('customer-name-input').value = o.customerName;
-            switchTab('orders'); renderAll();
-        }
-        function delOrd(id) { orders = orders.filter(x => x.id !== id); syncCloud(); renderAll(); }
-
-        function toggleRestaurantAvailability(rId) {
-            restaurantAvailability[rId] = !(restaurantAvailability[rId] !== false);
-            syncCloud();
-            renderAll();
-            renderTotal();
-            const rest = RESTAURANTS.find(r => r.id === rId);
-            toast(`${rest?.name || 'المطعم'}: ${restaurantAvailability[rId] ? 'متاح' : 'غير متاح'}`, 'info');
-        }
-
-        function toggleOrdersLock() {
-            ordersLocked = !ordersLocked;
-            syncCloud();
-            renderAll();
-            renderTotal();
-            toast(ordersLocked ? 'تم إغلاق استقبال الطلبيات' : 'تم فتح استقبال الطلبيات', 'info');
-        }
-
-        function requestResetDayOrders() {
-            if (!resetPending) {
-                resetPending = true;
-                toast('اضغط «تصفير طلبيات اليوم» مرة أخرى خلال 5 ثوانٍ للتأكيد', 'warn');
-                setTimeout(() => { resetPending = false; }, 5000);
-                return;
-            }
-            resetPending = false;
-            orders = [];
-            lineStaff = {};
-            cart = [];
-            editingOrderId = null;
-            syncCloud();
-            renderAll();
-            renderTotal();
-            toast('تم تصفير طلبيات اليوم', 'success');
-        }
-
-        function copyTextFallback(text, label) {
+        function copyTextSafe(text) {
             try {
                 const ta = document.createElement('textarea');
                 ta.value = text;
-                ta.setAttribute('readonly', '');
                 ta.style.position = 'fixed';
                 ta.style.opacity = '0';
                 document.body.appendChild(ta);
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                toast(`تم نسخ ${label} للواتساب`, 'success');
-            } catch {
-                toast('تعذر النسخ التلقائي، انسخ من المعاينة', 'warn');
+            } catch (e) {
+                navigator.clipboard?.writeText(text);
             }
         }
 
-        function copySingleRest(restName) {
-            const d = new Date().toLocaleDateString('ar-LY');
-            const buckets = buildRestBuckets();
-            const bucket = buckets.find(b => b.name === restName);
-            if (!bucket) return toast('لا توجد طلبيات لهذا المطعم', 'warn');
-            copyTextFallback(formatSingleRestaurantWhatsapp(bucket, d), `طلبية ${restName}`);
+        function switchView(viewName) {
+            state.view = viewName;
+            ['order', 'total', 'history'].forEach((v) => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+                const nav = document.getElementById(`nav-${v}`);
+                nav.className = v === viewName
+                    ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition'
+                    : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:bg-slate-100 transition';
+            });
+            saveLocal();
+            if (viewName === 'order') renderOrderView();
+            if (viewName === 'total') renderTotalView();
+            if (viewName === 'history') renderHistory();
         }
 
-        function buildRestBuckets() {
+        function goOrderStep(step) {
+            const s = Math.max(1, Math.min(4, Number(step) || 1));
+            state.orderStep = s;
+            saveLocal();
+            renderOrderView();
+        }
+
+        function isLineOwner(line) {
+            const owner = state.lineOwners && state.lineOwners[line];
+            return Boolean(owner && owner === getDeviceId());
+        }
+
+        function isRestaurantOpen(name) {
+            return !(state.closedRestaurants && state.closedRestaurants[name]);
+        }
+
+        function ensureValidSelectedRestaurant() {
+            const openNames = Object.keys(RESTAURANTS).filter(isRestaurantOpen);
+            if (!openNames.length) {
+                state.selectedRestaurant = '';
+                return;
+            }
+            if (!openNames.includes(state.selectedRestaurant)) {
+                state.selectedRestaurant = openNames[0];
+            }
+        }
+
+        function isLineLockedForUser(line) {
+            if (state.loggedInAdmin) return false;
+            const manualLock = Boolean(state.lockedLines && state.lockedLines[line]);
+            const owner = state.lineOwners && state.lineOwners[line];
+            if (owner && owner !== getDeviceId()) return true;
+            return manualLock && !owner;
+        }
+
+        function isOrdersLockedForUser() {
+            return Boolean(state.ordersClosed && !state.loggedInAdmin);
+        }
+
+        function guardUnlocked() {
+            if (isOrdersLockedForUser()) {
+                showToast('استقبال الطلبيات مقفل حالياً من الأدمن');
+                return false;
+            }
+            return true;
+        }
+
+        function ensureRestaurantCart(name) {
+            if (!state.cartByRestaurant) state.cartByRestaurant = {};
+            if (!state.cartByRestaurant[name]) {
+                state.cartByRestaurant[name] = { mainItems: [], extraItems: [] };
+            }
+            return state.cartByRestaurant[name];
+        }
+
+        function syncCurrentRestaurantToCart() {
+            if (!state.selectedRestaurant) return;
+            state.cartByRestaurant = state.cartByRestaurant || {};
+            state.cartByRestaurant[state.selectedRestaurant] = {
+                mainItems: Array.isArray(state.mainItems) ? [...state.mainItems] : [],
+                extraItems: Array.isArray(state.extraItems) ? [...state.extraItems] : []
+            };
+        }
+
+        function loadRestaurantFromCart(name) {
+            const cart = ensureRestaurantCart(name);
+            state.mainItems = [...(cart.mainItems || [])];
+            state.extraItems = [...(cart.extraItems || [])];
+        }
+
+        function getSelectedRestaurantsWithItems() {
+            syncCurrentRestaurantToCart();
+            return Object.entries(state.cartByRestaurant || {})
+                .filter(([, c]) => (c.mainItems && c.mainItems.length) || (c.extraItems && c.extraItems.length))
+                .map(([restaurant, c]) => ({
+                    restaurant,
+                    mainItems: c.mainItems || [],
+                    extraItems: c.extraItems || []
+                }));
+        }
+
+        function nextOrderStep() {
+            if (state.orderStep === 1) {
+                if (!state.selectedLine) return showToast('اختر الخط أو القسم أولاً');
+                if (isLineLockedForUser(state.selectedLine)) {
+                    return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
+                }
+            }
+            if (state.orderStep === 2) {
+                ensureValidSelectedRestaurant();
+                if (!state.selectedRestaurant) return showToast('لا توجد مطاعم متاحة حالياً');
+                const selected = getSelectedRestaurantsWithItems();
+                if (!selected.length) return showToast('اختر صنفاً رئيسياً واحداً على الأقل');
+            }
+            goOrderStep(state.orderStep + 1);
+        }
+
+        function prevOrderStep() {
+            goOrderStep(state.orderStep - 1);
+        }
+
+        function updatePeopleCount(val) {
+            const n = Math.max(1, Math.min(100, parseInt(val, 10) || 1));
+            state.peopleCount = n;
+            document.getElementById('people-count').value = n;
+            saveLocal();
+        }
+
+        function renderOrderView() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`order-step-${i}`).classList.toggle('hidden', state.orderStep !== i);
+                const tab = document.getElementById(`step-tab-${i}`);
+                tab.className = state.orderStep === i
+                    ? 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-amber-500 text-slate-950'
+                    : 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-slate-100 text-slate-600';
+            }
+
+            document.getElementById('btn-prev-step').disabled = state.orderStep === 1;
+            document.getElementById('btn-prev-step').classList.toggle('opacity-40', state.orderStep === 1);
+            document.getElementById('btn-next-step').classList.toggle('hidden', state.orderStep === 4);
+
+            document.getElementById('people-count').value = state.peopleCount;
+            document.getElementById('order-notes').value = state.notes || '';
+            document.getElementById('selected-line-label').textContent = state.selectedLine || '-';
+
+            renderLines();
+            renderRestaurants();
+            renderDrinks();
+            renderConfirmSummary();
+        }
+
+        function renderLines() {
+            const grid = document.getElementById('lines-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const orders = Array.isArray(state.orders) ? state.orders : [];
+
+            LINES.forEach((line) => {
+                const lineOrders = orders.filter((o) => o.line === line);
+                const isSelected = state.selectedLine === line;
+                const isLocked = isLineLockedForUser(line);
+                const isOwner = isLineOwner(line);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-right rounded-2xl p-3.5 transition shadow-sm border ${
+                    isLocked
+                        ? 'bg-slate-100 border-slate-300 opacity-85 cursor-not-allowed'
+                        : isSelected
+                            ? 'bg-amber-50 border-orange-500'
+                            : 'bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-400'
+                }`;
+
+                const badgeText = isLocked
+                    ? 'مقفل 🔒'
+                    : (lineOrders.length
+                        ? (isOwner && !state.loggedInAdmin ? 'جهازك ✏️' : `معتمد (${lineOrders.length})`)
+                        : 'جاهز');
+                const badgeClass = isLocked
+                    ? 'bg-rose-100 text-rose-800'
+                    : (lineOrders.length ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-black text-slate-900">${line}</span>
+                        <span class="px-2 py-0.5 rounded-lg ${badgeClass} text-[10px] font-black shrink-0">${badgeText}</span>
+                    </div>
+                    <div class="text-[11px] font-bold ${isLocked ? 'text-rose-600' : (lineOrders.length ? 'text-emerald-600' : 'text-slate-400')} mt-1">
+                        ${isLocked ? 'معتمد من جهاز آخر' : (lineOrders.length ? (isOwner ? 'يمكنك التعديل أو الإضافة' : 'تم الاعتماد') : 'لم يُسجّل بعد')}
+                    </div>
+                `;
+                btn.onclick = () => selectLine(line);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectLine(line) {
+            if (!guardUnlocked()) return;
+            if (isLineLockedForUser(line)) {
+                showToast(`🔒 طلبية ${line} معتمدة من جهاز آخر ولا يمكن تعديلها إلا من صاحبها أو الأدمن`);
+                return;
+            }
+            state.selectedLine = line;
+            state.orderStep = 2;
+            saveLocal();
+            renderOrderView();
+        }
+
+        function renderRestaurants() {
+            ensureValidSelectedRestaurant();
+            const bar = document.getElementById('restaurants-bar');
+            const mainList = document.getElementById('main-menu-list');
+            const extrasList = document.getElementById('extras-menu-list');
+            if (!bar || !mainList || !extrasList) return;
+
+            bar.innerHTML = '';
+            const openNames = Object.keys(RESTAURANTS).filter(isRestaurantOpen);
+
+            if (!openNames.length) {
+                bar.innerHTML = '<div class="text-xs font-bold text-rose-600">لا توجد مطاعم متاحة حالياً.</div>';
+                mainList.innerHTML = '';
+                extrasList.innerHTML = '';
+                return;
+            }
+
+            openNames.forEach((name) => {
+                const active = state.selectedRestaurant === name;
+                const cart = (state.cartByRestaurant && state.cartByRestaurant[name]) || { mainItems: [], extraItems: [] };
+                const count = [...(cart.mainItems || []), ...(cart.extraItems || [])].reduce((s, i) => s + Number(i.qty || 0), 0);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition ${
+                    active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50'
+                }`;
+                btn.textContent = count > 0 ? `${name} (${count})` : name;
+                btn.onclick = () => {
+                    syncCurrentRestaurantToCart();
+                    state.selectedRestaurant = name;
+                    loadRestaurantFromCart(name);
+                    saveLocal();
+                    renderRestaurants();
+                };
+                bar.appendChild(btn);
+            });
+
+            loadRestaurantFromCart(state.selectedRestaurant);
+            const menu = RESTAURANTS[state.selectedRestaurant];
+            renderMenuItems(mainList, menu.main, 'mainItems');
+            renderMenuItems(extrasList, menu.extras, 'extraItems');
+        }
+
+        function renderMenuItems(container, items, field) {
+            container.innerHTML = '';
+            if (!items || !items.length) {
+                container.innerHTML = '<div class="text-xs font-bold text-slate-400">لا توجد عناصر في هذا القسم.</div>';
+                return;
+            }
+            items.forEach((name) => {
+                const qty = getItemQty(field, name);
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-2 overflow-hidden border rounded-2xl px-3.5 py-2.5 cursor-pointer select-none transition ${
+                    qty > 0
+                        ? 'border-amber-400 bg-amber-50/70'
+                        : 'border-slate-200 bg-slate-50/60 hover:bg-amber-50/40'
+                }`;
+                row.onclick = () => changeItemQty(field, name, 1);
+
+                const safeName = name.replace(/'/g, "\\'");
+                row.innerHTML = `
+                    <span class="text-sm font-bold text-slate-800 truncate min-w-0">${name}</span>
+                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        <button type="button" onclick="changeItemQty('${field}', '${safeName}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-black flex items-center justify-center">-</button>
+                        <span class="w-6 text-center text-sm font-black">${qty}</span>
+                        <button type="button" onclick="changeItemQty('${field}', '${safeName}', 1)" class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function getItemQty(field, name) {
+            const found = (state[field] || []).find((i) => i.name === name);
+            return found ? found.qty : 0;
+        }
+
+        function changeItemQty(field, name, delta) {
+            if (!Array.isArray(state[field])) state[field] = [];
+            const idx = state[field].findIndex((i) => i.name === name);
+            if (idx === -1 && delta > 0) {
+                state[field].push({ name, qty: 1 });
+            } else if (idx !== -1) {
+                state[field][idx].qty += delta;
+                if (state[field][idx].qty <= 0) state[field].splice(idx, 1);
+            }
+            if (field === 'mainItems' || field === 'extraItems') {
+                syncCurrentRestaurantToCart();
+            }
+            saveLocal();
+            if (field === 'drinks1L' || field === 'drinks2L') renderDrinks();
+            else renderRestaurants();
+        }
+
+        function renderDrinks() {
+            renderMenuItems(document.getElementById('drinks-1l-list'), DRINKS_1L, 'drinks1L');
+            renderMenuItems(document.getElementById('drinks-2l-list'), DRINKS_2L, 'drinks2L');
+        }
+
+        function renderConfirmSummary() {
+            const box = document.getElementById('confirm-summary');
+            if (!box) return;
+
+            const fmtList = (arr) => arr && arr.length ? arr.map((i) => `${i.name} × ${i.qty}`).join('، ') : 'لا يوجد';
+            const selected = getSelectedRestaurantsWithItems();
+            const restaurantsHtml = selected.length
+                ? selected.map((r) => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <div class="text-xs font-black text-amber-700">${r.restaurant}</div>
+                        <div class="text-xs"><span class="font-black">رئيسي:</span> ${fmtList(r.mainItems)}</div>
+                        ${r.extraItems.length ? `<div class="text-xs"><span class="font-black">إضافات:</span> ${fmtList(r.extraItems)}</div>` : ''}
+                    </div>
+                `).join('')
+                : '<div class="text-xs text-rose-600 font-bold">لم يتم اختيار أصناف بعد</div>';
+
+            box.innerHTML = `
+                <div><span class="font-black">الخط / القسم:</span> ${state.selectedLine || '-'}</div>
+                <div><span class="font-black">عدد الأشخاص:</span> ${state.peopleCount}</div>
+                <div class="space-y-1.5 pt-1">
+                    <span class="font-black">المطاعم والأصناف المختارة:</span>
+                    ${restaurantsHtml}
+                </div>
+                <div><span class="font-black">مشروب 1 لتر:</span> ${fmtList(state.drinks1L)}</div>
+                <div><span class="font-black">مشروب 2 لتر:</span> ${fmtList(state.drinks2L)}</div>
+                <div><span class="font-black">ملاحظات:</span> ${state.notes || 'لا توجد'}</div>
+            `;
+        }
+
+        function submitOrder() {
+            if (!guardUnlocked()) return;
+            if (!state.selectedLine) return showToast('اختر الخط أولاً');
+            if (isLineLockedForUser(state.selectedLine)) {
+                return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
+            }
+            const selected = getSelectedRestaurantsWithItems();
+            if (!selected.length) {
+                return showToast('اختر مطعماً وصنفاً واحداً على الأقل');
+            }
+
+            if (!Array.isArray(state.orders)) state.orders = [];
+            const timeStr = new Date().toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit' });
+
+            selected.forEach((entry, idx) => {
+                const order = {
+                    id: 'ord_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+                    line: state.selectedLine,
+                    peopleCount: idx === 0 ? state.peopleCount : 0,
+                    restaurant: entry.restaurant,
+                    mainItems: [...entry.mainItems],
+                    extraItems: [...entry.extraItems],
+                    drinks1L: idx === 0 ? [...state.drinks1L] : [],
+                    drinks2L: idx === 0 ? [...state.drinks2L] : [],
+                    notes: idx === 0 ? (state.notes || '') : '',
+                    createdAt: timeStr
+                };
+                state.orders.unshift(order);
+            });
+
+            if (!state.lockedLines) state.lockedLines = {};
+            if (!state.lineOwners) state.lineOwners = {};
+            state.lockedLines[state.selectedLine] = true;
+            if (!state.lineOwners[state.selectedLine]) {
+                state.lineOwners[state.selectedLine] = getDeviceId();
+            }
+
+            state.cartByRestaurant = {};
+            state.mainItems = [];
+            state.extraItems = [];
+            state.drinks1L = [];
+            state.drinks2L = [];
+            state.notes = '';
+            state.orderStep = 1;
+
+            saveLocal();
+            showToast(`✅ تم اعتماد طلبية ${state.selectedLine}`);
+            renderOrderView();
+        }
+
+        function stripPrice(name) {
+            return String(name || '').replace(/\s*\([^)]*د\.ل[^)]*\)\s*/g, '').trim();
+        }
+
+        function getAggregatedByRestaurant() {
             const map = {};
-            orders.forEach(o => {
-                const lineLabel = o.lineName || LINES.find(l => l.id === o.lineId)?.name || 'خط غير محدد';
-                o.items.forEach(it => {
-                    if (!map[it.rName]) map[it.rName] = { name: it.rName, qty: 0, money: 0, items: {}, byLine: {} };
-                    map[it.rName].qty += it.qty;
-                    map[it.rName].money += it.price * it.qty;
-                    map[it.rName].items[it.name] = (map[it.rName].items[it.name] || 0) + it.qty;
-                    if (!map[it.rName].byLine[lineLabel]) map[it.rName].byLine[lineLabel] = {};
-                    map[it.rName].byLine[lineLabel][it.name] = (map[it.rName].byLine[lineLabel][it.name] || 0) + it.qty;
+            (state.orders || []).forEach((ord) => {
+                const r = ord.restaurant || 'غير محدد';
+                if (!map[r]) map[r] = { ordersCount: 0, people: 0, items: {}, drinks: {} };
+                map[r].ordersCount += 1;
+                map[r].people += Number(ord.peopleCount || 0);
+
+                [...(ord.mainItems || []), ...(ord.extraItems || [])].forEach((i) => {
+                    const cleanName = stripPrice(i.name);
+                    map[r].items[cleanName] = (map[r].items[cleanName] || 0) + Number(i.qty || 0);
+                });
+                (ord.drinks1L || []).forEach((d) => {
+                    const k = `${d.name} (1 لتر)`;
+                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
+                });
+                (ord.drinks2L || []).forEach((d) => {
+                    const k = `${d.name} (2 لتر)`;
+                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
                 });
             });
-            return Object.values(map);
+            return map;
         }
-        function formatSingleRestaurantWhatsapp(bucket, dateLabel) {
-            const lineSections = Object.entries(bucket.byLine || {}).map(([lineName, itemsMap]) => {
-                const lines = Object.entries(itemsMap).map(([itemName, qty]) => `  - ${itemName} × ${qty}`);
-                return `🧵 *${lineName}:*\n${lines.join('\n')}`;
-            });
-            return [`🍽️ *${bucket.name}* (${dateLabel})`, ...lineSections].join('\n\n');
-        }
-        function buildWhatsappText() {
-            const d = new Date().toLocaleDateString('ar-LY');
-            const buckets = buildRestBuckets();
-            if (!buckets.length) return `📅 ${d}\nلا توجد طلبيات اليوم.`;
-            return buckets.map(b => formatSingleRestaurantWhatsapp(b, d)).join('\n\n════════════════════\n\n');
-        }
-        function renderTotal() {
-            const d = new Date().toLocaleDateString('ar-LY');
-            const buckets = buildRestBuckets();
-            const totalMoney = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
-            const totalItems = orders.reduce((s, o) => s + o.items.reduce((a, b) => a + (b.qty || 0), 0), 0);
-            const activeLines = new Set(orders.map(o => o.lineId)).size;
 
-            document.getElementById('active-admin-info').textContent = `التاريخ: ${d} • وضع الأدمن مفعّل`;
-
-            const lockBtn = document.getElementById('toggle-orders-lock-btn');
-            if (lockBtn) {
-                lockBtn.textContent = ordersLocked ? '🔓 فتح الطلبيات' : '🔒 إغلاق الطلبيات';
-                lockBtn.className = ordersLocked
-                    ? 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-2xs'
-                    : 'px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition shadow-2xs';
+        function formatRestaurantWhatsAppText(name, data) {
+            const lines = [`🍽️ *${name}*`];
+            Object.entries(data.items).forEach(([k, v]) => lines.push(`- ${stripPrice(k)}: ${v}`));
+            const drinks = Object.entries(data.drinks);
+            if (drinks.length) {
+                lines.push('🥤 *المشروبات:*');
+                drinks.forEach(([k, v]) => lines.push(`- ${k}: ${v}`));
             }
+            return lines.join('\n');
+        }
 
-            document.getElementById('total-summary-cards').innerHTML = `
-                <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5">
-                    <div class="text-[11px] font-extrabold text-emerald-700">إجمالي الفواتير</div>
-                    <div class="text-lg font-black text-emerald-950 mt-0.5">${totalMoney.toFixed(2)} د.ل</div>
+        function copySingleRestaurantWhatsApp(name) {
+            const agg = getAggregatedByRestaurant()[name];
+            if (!agg) return;
+            copyTextSafe(formatRestaurantWhatsAppText(name, agg));
+            showToast(`تم نسخ طلبية ${name} للواتساب`);
+        }
+
+        function copyAllRestaurantsWhatsApp() {
+            const agg = getAggregatedByRestaurant();
+            const keys = Object.keys(agg);
+            if (!keys.length) return showToast('لا توجد طلبيات للنسخ');
+            const text = keys.map((k) => formatRestaurantWhatsAppText(k, agg[k])).join('\n\n');
+            copyTextSafe(text);
+            showToast('تم نسخ جميع الطلبيات للواتساب');
+        }
+
+        function renderTotalView() {
+            const orders = state.orders || [];
+            const agg = getAggregatedByRestaurant();
+            const totalPeople = orders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+            document.getElementById('total-stats').innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${orders.length}</div>
+                    <div class="text-[11px] font-bold text-slate-500">عدد الطلبيات</div>
                 </div>
-                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
-                    <div class="text-[11px] font-extrabold text-amber-700">عدد الطلبيات</div>
-                    <div class="text-lg font-black text-amber-950 mt-0.5">${orders.length}</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${totalPeople}</div>
+                    <div class="text-[11px] font-bold text-slate-500">إجمالي الأشخاص</div>
                 </div>
-                <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5">
-                    <div class="text-[11px] font-extrabold text-sky-700">إجمالي الأصناف</div>
-                    <div class="text-lg font-black text-sky-950 mt-0.5">${totalItems}</div>
-                </div>
-                <div class="rounded-2xl bg-slate-100 border border-slate-200 p-3.5">
-                    <div class="text-[11px] font-extrabold text-slate-600">الخطوط المشاركة</div>
-                    <div class="text-lg font-black text-slate-900 mt-0.5">${activeLines} / ${LINES.length}</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${Object.keys(agg).length}</div>
+                    <div class="text-[11px] font-bold text-slate-500">المطاعم المطلوبة</div>
                 </div>
             `;
 
-            document.getElementById('admin-restaurants-availability').innerHTML = RESTAURANTS.map(r => {
-                const isAvail = restaurantAvailability[r.id] !== false;
-                return `<button type="button" onclick="toggleRestaurantAvailability('${r.id}')" class="rounded-2xl border p-3 flex items-center justify-between gap-2 transition ${isAvail ? 'bg-white border-emerald-200 hover:bg-emerald-50/40' : 'bg-rose-50/80 border-rose-200 hover:bg-rose-100/60'}">
-                    <span class="text-xs font-black text-slate-900">${r.icon} ${r.name}</span>
-                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isAvail ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isAvail ? 'متاح' : 'مغلق'}</span>
-                </button>`;
-            }).join('');
+            const container = document.getElementById('total-restaurants-container');
+            container.innerHTML = '';
+            const names = Object.keys(agg);
+            if (!names.length) {
+                container.innerHTML = '<div class="text-center text-sm font-bold text-slate-400 py-8">لا توجد طلبيات مسجلة بعد.</div>';
+                return;
+            }
 
-            const invoicesEl = document.getElementById('admin-restaurant-invoices');
-            invoicesEl.innerHTML = buckets.length ? buckets.map(b => `
-                <div class="rounded-2xl bg-white border border-emerald-200/90 p-3.5 shadow-2xs space-y-1.5">
+            names.forEach((name) => {
+                const d = agg[name];
+                const card = document.createElement('div');
+                card.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2';
+                const itemsHtml = Object.entries(d.items).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">${k} × ${v}</span>`).join('');
+                const drinksHtml = Object.entries(d.drinks).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold">${k} × ${v}</span>`).join('');
+
+                card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-black text-slate-900">${b.name}</span>
-                        <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-xl">${b.money.toFixed(2)} د.ل</span>
+                        <h3 class="text-sm font-black text-slate-900">${name} <span class="text-xs text-slate-500">(${d.ordersCount} طلبية)</span></h3>
+                        <button type="button" onclick="copySingleRestaurantWhatsApp('${name}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black shrink-0">نسخ واتساب</button>
                     </div>
-                    <div class="text-[11px] font-bold text-slate-500 flex items-center justify-between">
-                        <span>عدد الأصناف: ${b.qty}</span>
-                        <span>الخطوط: ${Object.keys(b.byLine || {}).length}</span>
+                    <div class="flex flex-wrap gap-1.5">${itemsHtml}</div>
+                    ${drinksHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${drinksHtml}</div>` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderHistory() {
+            const orders = state.orders || [];
+            document.getElementById('clear-history-btn').classList.toggle('hidden', !state.loggedInAdmin);
+
+            const summary = document.getElementById('history-lines-summary');
+            summary.innerHTML = '';
+            LINES.forEach((line) => {
+                const count = orders.filter((o) => o.line === line).length;
+                const chip = document.createElement('div');
+                chip.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between gap-2';
+                chip.innerHTML = `
+                    <span class="text-xs font-black text-slate-800 truncate">${line}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-black shrink-0 ${count ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${count}</span>
+                `;
+                summary.appendChild(chip);
+            });
+
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            if (!orders.length) {
+                list.innerHTML = '<div class="text-center text-sm font-bold text-slate-400 py-8">السجل فارغ حالياً.</div>';
+                return;
+            }
+
+            const grouped = {};
+            orders.forEach((ord) => {
+                const key = ord.line || 'غير محدد';
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(ord);
+            });
+
+            Object.keys(grouped).forEach((lineName) => {
+                const lineOrders = grouped[lineName];
+                const restaurants = [...new Set(lineOrders.map((o) => o.restaurant).filter(Boolean))];
+                const totalPeople = lineOrders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+                const mergedItems = {};
+                lineOrders.forEach((ord) => {
+                    [...(ord.mainItems || []), ...(ord.extraItems || [])].forEach((i) => {
+                        const clean = stripPrice(i.name);
+                        mergedItems[clean] = (mergedItems[clean] || 0) + Number(i.qty || 0);
+                    });
+                });
+                const mainsText = Object.entries(mergedItems).map(([k, v]) => `${k} × ${v}`).join('، ');
+
+                const row = document.createElement('div');
+                row.className = 'border border-slate-200 rounded-2xl p-3.5 bg-white flex flex-wrap items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div class="space-y-0.5 min-w-0 flex-1">
+                        <div class="text-sm font-black text-slate-900">${lineName} <span class="text-xs text-amber-700">• ${restaurants.join(' + ')}</span></div>
+                        <div class="text-xs font-bold text-slate-600 truncate">${mainsText || 'بدون أصناف'}</div>
+                        <div class="text-[11px] text-slate-400">عدد الطلبيات: ${lineOrders.length} • الأشخاص: ${totalPeople}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="openLinePreview('${lineName}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black">مراجعة</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function openLinePreview(lineName) {
+            const lineOrders = (state.orders || []).filter((o) => (o.line || 'غير محدد') === lineName);
+            if (!lineOrders.length) {
+                closeOrderPreview();
+                return;
+            }
+
+            const restaurants = [...new Set(lineOrders.map((o) => o.restaurant).filter(Boolean))];
+            const totalPeople = lineOrders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+            const mergeArr = (getter) => {
+                const map = {};
+                lineOrders.forEach((o) => {
+                    (getter(o) || []).forEach((i) => {
+                        const clean = stripPrice(i.name);
+                        map[clean] = (map[clean] || 0) + Number(i.qty || 0);
+                    });
+                });
+                const entries = Object.entries(map);
+                return entries.length ? entries.map(([k, v]) => `${k} × ${v}`).join('، ') : 'لا يوجد';
+            };
+
+            const notesArr = lineOrders.map((o) => o.notes).filter(Boolean);
+            const isAdmin = Boolean(state.loggedInAdmin);
+            const deleteButtonsHtml = isAdmin
+                ? `<div class="pt-3 border-t border-slate-100 space-y-1.5">
+                    <div class="text-xs font-black text-rose-700">إدارة الحذف (للأدمن فقط):</div>
+                    ${lineOrders.map((o) => `
+                        <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 rounded-xl px-2.5 py-1.5 text-xs">
+                            <span class="font-bold text-slate-700 truncate">${o.restaurant} • ${o.createdAt || '-'}</span>
+                            <button type="button" onclick="deleteOrder('${o.id}'); openLinePreview('${lineName}');" class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black shrink-0">حذف</button>
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            document.getElementById('preview-title').textContent = `مراجعة طلبية ${lineName}`;
+            document.getElementById('preview-body').innerHTML = `
+                <div><span class="font-black">المطاعم:</span> ${restaurants.join('، ')}</div>
+                <div><span class="font-black">إجمالي الأشخاص:</span> ${totalPeople}</div>
+                <div><span class="font-black">الأصناف الرئيسية:</span> ${mergeArr((o) => o.mainItems)}</div>
+                <div><span class="font-black">الإضافات:</span> ${mergeArr((o) => o.extraItems)}</div>
+                <div><span class="font-black">مشروب 1 لتر:</span> ${mergeArr((o) => o.drinks1L)}</div>
+                <div><span class="font-black">مشروب 2 لتر:</span> ${mergeArr((o) => o.drinks2L)}</div>
+                <div><span class="font-black">ملاحظات:</span> ${notesArr.length ? notesArr.join(' | ') : 'لا توجد'}</div>
+                ${deleteButtonsHtml}
+            `;
+            document.getElementById('order-preview-modal').classList.remove('hidden');
+        }
+
+        function closeOrderPreview() {
+            document.getElementById('order-preview-modal').classList.add('hidden');
+        }
+
+        function deleteOrder(id) {
+            if (!state.loggedInAdmin) return showToast('الحذف متاح للأدمن فقط');
+            state.orders = (state.orders || []).filter((o) => o.id !== id);
+            saveLocal();
+            renderHistory();
+            renderTotalView();
+            renderLines();
+            showToast('تم حذف الطلبية');
+        }
+
+        function clearAllHistory() {
+            if (!state.loggedInAdmin) return showToast('مسح السجل متاح للأدمن فقط');
+            state.orders = [];
+            state.lockedLines = {};
+            state.lineOwners = {};
+            saveLocal();
+            renderHistory();
+            renderTotalView();
+            renderLines();
+            renderAdminLinesLockList();
+            showToast('تم مسح السجل وفتح جميع الخطوط');
+        }
+
+        /* ==================== الأدمن (باسورد فقط مع تعدد الباسوردات) ==================== */
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurantsStatusList();
+            renderAdminLinesLockList();
+            renderAdminPasswordsList();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function loginAdmin() {
+            const pass = (document.getElementById('admin-pass-input').value || '').trim();
+            if (!pass) return showToast('أدخل الباسورد أولاً');
+
+            const validList = Array.isArray(state.adminPasswords) && state.adminPasswords.length
+                ? state.adminPasswords
+                : ['1234'];
+            if (!validList.includes(pass)) return showToast('الباسورد غير صحيح');
+
+            state.loggedInAdmin = true;
+            state.currentAdminPass = pass;
+            document.getElementById('admin-pass-input').value = '';
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurantsStatusList();
+            renderAdminLinesLockList();
+            renderAdminPasswordsList();
+            renderLines();
+            renderHistory();
+            showToast('تم الدخول كأدمن');
+        }
+
+        function logoutAdmin() {
+            state.loggedInAdmin = false;
+            state.currentAdminPass = '';
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurants();
+            renderLines();
+            renderHistory();
+            showToast('تم تسجيل الخروج');
+        }
+
+        function renderAdminUI() {
+            document.getElementById('admin-login-box').classList.toggle('hidden', state.loggedInAdmin);
+            document.getElementById('admin-panel-box').classList.toggle('hidden', !state.loggedInAdmin);
+            document.getElementById('admin-btn').textContent = state.loggedInAdmin ? 'لوحة الأدمن' : 'أدمن';
+        }
+
+        function toggleOrdersLock() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            state.ordersClosed = !state.ordersClosed;
+            saveLocal();
+            renderOrdersLockUI();
+            showToast(state.ordersClosed ? 'تم إقفال استقبال الطلبيات' : 'تم فتح استقبال الطلبيات');
+        }
+
+        function renderOrdersLockUI() {
+            const badge = document.getElementById('orders-lock-badge');
+            const text = document.getElementById('orders-lock-status-text');
+            if (badge) badge.classList.toggle('hidden', !state.ordersClosed);
+            if (text) text.textContent = state.ordersClosed ? 'مقفل على المستخدمين' : 'مفتوح للجميع';
+        }
+
+        function toggleRestaurantStatus(name) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (!state.closedRestaurants) state.closedRestaurants = {};
+            state.closedRestaurants[name] = !state.closedRestaurants[name];
+            saveLocal();
+            renderRestaurantsStatusList();
+            renderRestaurants();
+        }
+
+        function renderRestaurantsStatusList() {
+            const box = document.getElementById('admin-restaurants-status-list');
+            if (!box) return;
+            box.innerHTML = '';
+            Object.keys(RESTAURANTS).forEach((name) => {
+                const open = isRestaurantOpen(name);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">${name}</span>
+                    <button type="button" onclick="toggleRestaurantStatus('${name}')" class="px-2.5 py-1 rounded-full text-[10px] font-black ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        ${open ? 'متاح (إغلاق)' : 'مغلق / مخفي (فتح)'}
+                    </button>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function toggleLineLock(line) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (!state.lockedLines) state.lockedLines = {};
+            if (!state.lineOwners) state.lineOwners = {};
+            const currentlyLocked = Boolean(state.lockedLines[line] || state.lineOwners[line]);
+            if (currentlyLocked) {
+                state.lockedLines[line] = false;
+                delete state.lineOwners[line];
+                showToast(`تم فتح ${line} للجميع`);
+            } else {
+                state.lockedLines[line] = true;
+                showToast(`تم قفل ${line}`);
+            }
+            saveLocal();
+            renderAdminLinesLockList();
+            renderLines();
+        }
+
+        function renderAdminLinesLockList() {
+            const box = document.getElementById('admin-lines-lock-list');
+            if (!box) return;
+            box.innerHTML = '';
+            LINES.forEach((line) => {
+                const owner = state.lineOwners && state.lineOwners[line];
+                const locked = Boolean((state.lockedLines && state.lockedLines[line]) || owner);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">${line} ${owner ? '<span class="text-[10px] text-emerald-700">(مربوط بجهاز)</span>' : ''}</span>
+                    <button type="button" onclick="toggleLineLock('${line}')" class="px-2.5 py-1 rounded-full text-[10px] font-black ${locked ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${locked ? 'مقفل / فك 🔒' : 'مفتوح 🔓'}
+                    </button>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function changeAdminPass() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            const val = (document.getElementById('new-admin-pass').value || '').trim();
+            if (!val) return showToast('أدخل باسورد جديداً');
+            if (state.adminPasswords.includes(val) && val !== state.currentAdminPass) {
+                return showToast('هذا الباسورد موجود مسبقاً');
+            }
+            const idx = state.adminPasswords.indexOf(state.currentAdminPass);
+            if (idx !== -1) state.adminPasswords[idx] = val;
+            else state.adminPasswords.push(val);
+            state.currentAdminPass = val;
+            document.getElementById('new-admin-pass').value = '';
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تم تحديث الباسورد الحالي');
+        }
+
+        function addAdminPassword() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            const pass = (document.getElementById('add-admin-pass').value || '').trim();
+            if (!pass) return showToast('أدخل الباسورد أولاً');
+            if (!Array.isArray(state.adminPasswords)) state.adminPasswords = ['1234'];
+            if (state.adminPasswords.includes(pass)) {
+                return showToast('هذا الباسورد مضاف مسبقاً');
+            }
+            state.adminPasswords.push(pass);
+            document.getElementById('add-admin-pass').value = '';
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تمت إضافة باسورد أدمن جديد');
+        }
+
+        function removeAdminPassword(pass) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (state.adminPasswords.length <= 1) return showToast('يجب أن يبقى باسورد واحد على الأقل');
+            if (pass === state.currentAdminPass) return showToast('لا يمكنك حذف الباسورد الذي دخلت به حالياً');
+            state.adminPasswords = state.adminPasswords.filter((p) => p !== pass);
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تم حذف الباسورد');
+        }
+
+        function renderAdminPasswordsList() {
+            const box = document.getElementById('admin-passwords-list');
+            if (!box) return;
+            box.innerHTML = '';
+            (state.adminPasswords || []).forEach((pass, idx) => {
+                const isSelf = pass === state.currentAdminPass;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2';
+                const safePass = pass.replace(/'/g, "\\'");
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">باسورد ${idx + 1}: <span class="font-mono text-amber-700">${pass}</span> ${isSelf ? '<span class="text-[10px] text-emerald-700">(الحالي)</span>' : ''}</span>
+                    ${!isSelf && state.adminPasswords.length > 1
+                        ? `<button type="button" onclick="removeAdminPassword('${safePass}')" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">حذف</button>`
+                        : '<span class="text-[10px] font-bold text-slate-400">محمي</span>'}
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        /* تهيئة التشغيل */
+        (function init() {
+            loadLocal();
+            getDeviceId();
+            document.getElementById('today-date').textContent = new Date().toLocaleDateString('ar-LY', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            renderOrdersLockUI();
+            switchView(state.view || 'order');
+        })();
+    </script>
+</body>
+</html>
+```ull py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow transition">
+                    ✅ اعتماد وإرسال الطلبية
+                </button>
+            </div>
+
+            <!-- أزرار السابق والتالي -->
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" id="btn-prev-step" onclick="prevOrderStep()" class="px-5 py-3 rounded-2xl bg-white border border-slate-300 text-slate-800 font-black text-sm hover:bg-slate-50 transition">
+                    ← السابق
+                </button>
+                <button type="button" id="btn-next-step" onclick="nextOrderStep()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">
+                    التالي →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== عرض التوتال ==================== -->
+        <section id="view-total" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900">تجميع الطلبيات حسب المطعم (بدون أسعار)</h2>
+                        <p class="text-xs text-slate-500 font-bold">جاهز للنسخ والإرسال عبر الواتساب.</p>
+                    </div>
+                    <button type="button" onclick="copyAllRestaurantsWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
+                        📋 نسخ الكل للواتساب
+                    </button>
+                </div>
+
+                <div id="total-stats" class="grid grid-cols-3 gap-3 text-center"></div>
+                <div id="total-restaurants-container" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== عرض السجل (مراجعة للجميع) ==================== -->
+        <section id="view-history" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900">سجل الطلبية</h2>
+                        <p class="text-xs text-slate-500 font-bold">مجمّع حسب الخط ومتاح للمراجعة للجميع. الحذف والمسح للأدمن فقط.</p>
+                    </div>
+                    <button type="button" id="clear-history-btn" onclick="clearAllHistory()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition">
+                        🗑️ مسح السجل وفتح الخطوط
+                    </button>
+                </div>
+
+                <!-- ملخص حسب الخط -->
+                <div id="history-lines-summary" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                <!-- قائمة الطلبيات -->
+                <div id="history-list" class="space-y-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة مراجعة طلبية (للقراءة فقط) -->
+    <div id="order-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="preview-title" class="text-base font-black text-slate-900">تفاصيل الطلبية</h3>
+                <button type="button" onclick="closeOrderPreview()" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">إغلاق</button>
+            </div>
+            <div id="preview-body" class="space-y-2 text-sm text-slate-700"></div>
+        </div>
+    </div>
+
+    <!-- نافذة الأدمن -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-black text-slate-900">⚙️ لوحة تحكم الأدمن</h3>
+                <button type="button" onclick="closeAdminModal()" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">إغلاق</button>
+            </div>
+
+            <!-- تسجيل الدخول بالباسورد فقط -->
+            <div id="admin-login-box" class="space-y-3">
+                <div>
+                    <label for="admin-pass-input" class="block text-xs font-black text-slate-700 mb-1">باسورد الأدمن</label>
+                    <input id="admin-pass-input" type="password" onkeydown="if(event.key==='Enter') loginAdmin();" placeholder="أدخل الباسورد للدخول مباشرة" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-center tracking-widest">
+                </div>
+                <button type="button" onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-black transition">دخول</button>
+            </div>
+
+            <!-- لوحة التحكم بعد الدخول -->
+            <div id="admin-panel-box" class="hidden space-y-4">
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5">
+                    <span class="text-xs font-black text-emerald-900">وضع الأدمن مفعّل</span>
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-1 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-black">خروج</button>
+                </div>
+
+                <!-- إقفال استقبال الطلبيات -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-black text-slate-900">استقبال الطلبيات</div>
+                        <div id="orders-lock-status-text" class="text-[11px] font-bold text-slate-500">مفتوح</div>
+                    </div>
+                    <button type="button" onclick="toggleOrdersLock()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black">تبديل الحالة</button>
+                </div>
+
+                <!-- حالة المطاعم -->
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-amber-900">🏪 التحكم في المطاعم المتاحة</h4>
+                    <div id="admin-restaurants-status-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- قفل وفتح الخطوط -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-slate-900">🔒 قفل وفتح الخطوط</h4>
+                    <div id="admin-lines-lock-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+                </div>
+
+                <!-- تغيير الباسورد الحالي -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-slate-900">🔑 تغيير الباسورد الذي دخلت به</h4>
+                    <div class="flex gap-2">
+                        <input id="new-admin-pass" type="text" placeholder="الباسورد الجديد" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
+                        <button type="button" onclick="changeAdminPass()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">حفظ</button>
                     </div>
                 </div>
-            `).join('') : '<div class="col-span-full text-center text-xs font-bold text-slate-500 py-4 bg-white rounded-2xl border border-emerald-100">لا توجد فواتير مطاعم مسجلة اليوم بعد.</div>';
 
-            document.getElementById('total-by-restaurant').innerHTML = buckets.length ? buckets.map(b => `<div class="rounded-xl bg-white border p-3 flex items-center justify-between gap-2">
-                <div><div class="font-black">${b.name} (${b.qty})</div><div class="text-[11px] text-slate-600">${Object.entries(b.items).map(([k, v]) => `${k} × ${v}`).join('، ')}</div></div>
-                <button type="button" onclick="copySingleRest('${b.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] font-black">📋 نسخ</button>
-            </div>`).join('') : '<div class="text-slate-400">لا توجد بيانات</div>';
-            document.getElementById('total-by-line').innerHTML = LINES.map(l => {
-                const lo = orders.filter(o => o.lineId === l.id);
-                return `<div class="flex justify-between rounded-xl bg-white border px-3 py-2"><span class="font-extrabold">${l.name} (${lo.length})</span><span class="font-black text-emerald-700">${lo.reduce((s, o) => s + o.totalAmount, 0).toFixed(2)} د.ل</span></div>`;
-            }).join('');
-            document.getElementById('whatsapp-preview-box').textContent = buildWhatsappText();
+                <!-- إضافة وتعدد باسوردات الأدمن -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+                    <h4 class="text-xs font-black text-slate-900">👥 إضافة باسورد أدمن جديد (تعدد الباسوردات)</h4>
+                    <div class="flex gap-2">
+                        <input id="add-admin-pass" type="text" onkeydown="if(event.key==='Enter') addAdminPassword();" placeholder="أدخل باسورد جديد" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
+                        <button type="button" onclick="addAdminPassword()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black">+ إضافة</button>
+                    </div>
+                    <div id="admin-passwords-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنبيه -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-black shadow-lg"></div>
+
+    <script>
+        const STORAGE_KEY = 'orders_app_state_v6';
+        const DEVICE_ID_KEY = 'orders_app_device_id_v1';
+
+        const LINES = [
+            'الخط 1',
+            'الخط 2',
+            'الخط 3 + 4',
+            'الخط 5',
+            'خط الأكواب',
+            'الأمن والسلامة',
+            'محطة التحلية',
+            'الجودة',
+            'المخزن',
+            'المشرف العام ومساعديه'
+        ];
+
+        const RESTAURANTS = {
+            'Pizza Mio': {
+                main: [
+                    'مارغريتا (20 د.ل)',
+                    'إيطاليا (21 د.ل)',
+                    'سموكي (23 د.ل)',
+                    'كمبو (23 د.ل)',
+                    'ناتشوز (23 د.ل)',
+                    'الحرارة العالية (23 د.ل)',
+                    'جراند ميت (23 د.ل)',
+                    'خضار مشوية (21 د.ل)',
+                    'حديقة (21 د.ل)',
+                    'الخضروات الكاملة (21 د.ل)',
+                    'خضروات حارة (21 د.ل)',
+                    'فانجي (21 د.ل)',
+                    'أوليفيا (21 د.ل)'
+                ],
+                extras: []
+            },
+            'سيمافرو': {
+                main: [
+                    'مقلوبة دجاج (20 د.ل)',
+                    'مقلوبة كباب (21 د.ل)',
+                    'مقلوبة دجاج اكسترا (23 د.ل)',
+                    'مقلوبة كباب اكسترا (24 د.ل)',
+                    'باكيت دجاج (25 د.ل)',
+                    'باكيت كباب (26 د.ل)',
+                    'لفائف دجاج (21 د.ل)',
+                    'لفائف دجاج اكسترا (22 د.ل)',
+                    'سفلي دجاج (23 د.ل)',
+                    'مشتعلة دجاج (26 د.ل)',
+                    'مشتعلة كباب (27 د.ل)'
+                ],
+                extras: []
+            },
+            'تيك أوي بروستد': {
+                main: [
+                    'زنجر (15 د.ل)',
+                    'ماك برجر (12 د.ل)',
+                    'برجر زمان بالجبنة (9 د.ل)',
+                    'برجر زمان عادي (8 د.ل)',
+                    'كلاسيك برجر (13 د.ل)',
+                    'تويستر (17 د.ل)',
+                    'كرسبي (16 د.ل)',
+                    'سندوتش سكالوب (15 د.ل)',
+                    'سكالوب تورتيلا (18 د.ل)',
+                    'الفينيو (23 د.ل)',
+                    'تاكوس فخاد (24 د.ل)',
+                    'تاكوس كبدة (24 د.ل)',
+                    'وجبة 2 قطع شخص واحد (27 د.ل)',
+                    'وجبة 3 قطع (32 د.ل)',
+                    'وجبة 4 قطع (38 د.ل)',
+                    'وجبة 6 قطع (60 د.ل)',
+                    'وجبة 9 قطع (82 د.ل)',
+                    'وجبة عائلية 12 قطعة (110 د.ل)',
+                    'وجبة ستربس 5 قطع (40 د.ل)',
+                    'وجبة ستربس 3 قطع (28 د.ل)'
+                ],
+                extras: [
+                    'قطعة كنتاكي (7 د.ل)',
+                    'صحن بطاطا صغير (6 د.ل)',
+                    'سلطة كول سلو (3 د.ل)',
+                    'كرة الأرز بالجبنة (5 د.ل)',
+                    'صوص (1 د.ل)',
+                    'صحن أرز (5 د.ل)',
+                    'صحن بطاطا كبير (10 د.ل)',
+                    'قطعة ستربس (5 د.ل)',
+                    'جبنة (1 د.ل)'
+                ]
+            },
+            'بيت الختيار': {
+                main: [
+                    'كباب لحم (وطني) (14 د.ل)',
+                    'كباب أورفلي (18 د.ل)',
+                    'كباب بيت الختيار (60 د.ل)',
+                    'كباب دجاج (12 د.ل)',
+                    'شيش طاووق (13 د.ل)',
+                    'شيش طاووق بالجبنة (14 د.ل)',
+                    'شيش طاووق بيت الختيار (55 د.ل)',
+                    'شيش لحم (خروف وطني) (18 د.ل)',
+                    'شيش كبدة (وطني) (22 د.ل)',
+                    'مرقاز (وطني) (12 د.ل)',
+                    'شاورما دجاج عادية (12 د.ل)',
+                    'شاورما دجاج بالجبنة (13 د.ل)',
+                    'شاورما لحم (وطني) (18 د.ل)',
+                    'شاورما لحم (وطني) بالجبنة (19 د.ل)',
+                    'شاورما عربي دجاج (16 د.ل)',
+                    'شاورما عربي دجاج جبنة (17 د.ل)',
+                    'شاورما عربي لحم (وطني) (26 د.ل)',
+                    'شاورما عربي لحم (وطني) بالجبنة (27 د.ل)',
+                    'شاورما عربي عائلية دجاج (69 د.ل)',
+                    'شاورما عربي عائلية لحم وطني (120 د.ل)',
+                    'شاورما عربي عائلي مكس (125 د.ل)',
+                    'وجبة شاورما دجاج صغيرة (39 د.ل)',
+                    'وجبة شاورما دجاج كبيرة (49 د.ل)',
+                    'وجبة شاورما لحم (وطني) صغيرة (60 د.ل)',
+                    'وجبة شاورما لحم (وطني) كبيرة (80 د.ل)',
+                    'ربع (فخذ) دجاجة (21 د.ل)',
+                    'ربع (صدر) دجاجة (22 د.ل)',
+                    'نصف دجاجة (29 د.ل)',
+                    'دجاجة تامة (58 د.ل)',
+                    'وجبة جوانح (2 سيخ) (26 د.ل)',
+                    'مشكل (3 سيخ) (43 د.ل)',
+                    'مشكل (5 سيخ) (75 د.ل)',
+                    'وجبة كباب لحم (وطني) (2 سيخ) (45 د.ل)',
+                    'وجبة كباب لحم (وطني) (3 سيخ) (59 د.ل)',
+                    'وجبة كباب أورفلي (3 سيخ) (79 د.ل)',
+                    'وجبة كباب دجاج (2 سيخ) (37 د.ل)',
+                    'وجبة كباب دجاج (3 سيخ) (49 د.ل)',
+                    'وجبة شيش طاووق (2 سيخ) (39 د.ل)',
+                    'وجبة شيش طاووق (3 سيخ) (49 د.ل)',
+                    'وجبة شيش لحم (خروف وطني) (2 سيخ) (53 د.ل)',
+                    'وجبة شيش لحم (خروف وطني) (3 سيخ) (70 د.ل)',
+                    'وجبة كبدة (وطني) (2 سيخ) (65 د.ل)',
+                    'وجبة كبدة (وطني) (3 سيخ) (87 د.ل)',
+                    'وجبة مرقاز (وطني) (2 سيخ) (40 د.ل)',
+                    'وجبة مرقاز (وطني) (3 سيخ) (52 د.ل)',
+                    'وجبة كفتة دجاج بالجبنة (62 د.ل)',
+                    'وجبة كفتة لحم بالجبنة (وطني) (73 د.ل)',
+                    'صفيحة لحم صغيرة (13 د.ل)',
+                    'صفيحة لحم كبيرة (29 د.ل)',
+                    'صفيحة لحم بالجبنة صغيرة (17 د.ل)',
+                    'صفيحة لحم بالجبنة كبيرة (35 د.ل)',
+                    'صفيحة جبنة صغيرة (11 د.ل)',
+                    'صفيحة جبنة كبيرة (25 د.ل)',
+                    'بوكس صفيحة مشكل (35 د.ل)',
+                    'مقلوبة دجاج (26 د.ل)',
+                    'باكيت دجاج (26 د.ل)',
+                    'لفائف دجاج (26 د.ل)',
+                    'لباني دجاج (26 د.ل)',
+                    'كلزوني دجاج (26 د.ل)',
+                    'بيتزا مارغريتا (17 د.ل)',
+                    'بيتزا خضرة (18 د.ل)',
+                    'بيتزا فقاع (19 د.ل)',
+                    'بيتزا دجاج (25 د.ل)',
+                    'بيتزا تن (20 د.ل)'
+                ],
+                extras: [
+                    'إضافة جبنة (1 د.ل)',
+                    'شربة عدس (12 د.ل)',
+                    'كبة مشوية (11 د.ل)',
+                    'كبة مقلية (11 د.ل)',
+                    'صحن بطاطا صغير (13 د.ل)',
+                    'صحن بطاطا كبير (18 د.ل)',
+                    'صحن أرز صغير (15 د.ل)',
+                    'صحن أرز كبير (20 د.ل)',
+                    'سلطة صحن صغير (نوعين) (12 د.ل)',
+                    'سلطة صحن وسط (4 أنواع) (24 د.ل)',
+                    'سلطة صحن كبير (8 أنواع) (44 د.ل)'
+                ]
+            }
+        };
+
+        const DRINKS_1L = ['بيبسي', 'ميرندا', 'سفن أب', 'تفاح', 'شاني'];
+        const DRINKS_2L = ['بيبسي', 'ميرندا', 'سفن أب', 'تفاح', 'شاني'];
+
+        let state = {
+            view: 'order',
+            orderStep: 1,
+            selectedLine: 'الخط 1',
+            peopleCount: 1,
+            selectedRestaurant: 'Pizza Mio',
+            mainItems: [],
+            extraItems: [],
+            cartByRestaurant: {},
+            drinks1L: [],
+            drinks2L: [],
+            notes: '',
+            orders: [],
+            adminPasswords: ['1234'],
+            currentAdminPass: '',
+            loggedInAdmin: false,
+            ordersClosed: false,
+            closedRestaurants: {},
+            lockedLines: {},
+            lineOwners: {}
+        };
+
+        function getDeviceId() {
+            try {
+                let id = localStorage.getItem(DEVICE_ID_KEY);
+                if (!id) {
+                    id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                    localStorage.setItem(DEVICE_ID_KEY, id);
+                }
+                return id;
+            } catch {
+                return 'dev_fallback';
+            }
         }
-        function copyWhatsappSummary() {
-            renderTotal();
-            copyTextFallback(buildWhatsappText(), 'طلبيات كل المطاعم');
+
+        function saveLocal() {
+            try {
+                const toSave = { ...state, loggedInAdmin: false, currentAdminPass: '' };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {
+                console.error('saveLocal error:', e);
+            }
         }
+
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    loggedInAdmin: false,
+                    currentAdminPass: '',
+                    adminPasswords: Array.isArray(parsed.adminPasswords) && parsed.adminPasswords.length
+                        ? parsed.adminPasswords
+                        : ['1234'],
+                    cartByRestaurant: parsed.cartByRestaurant || {},
+                    closedRestaurants: parsed.closedRestaurants || {},
+                    lockedLines: parsed.lockedLines || {},
+                    lineOwners: parsed.lineOwners || {},
+                    orders: Array.isArray(parsed.orders) ? parsed.orders : []
+                };
+            } catch (e) {
+                console.error('loadLocal error:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function copyTextSafe(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch (e) {
+                navigator.clipboard?.writeText(text);
+            }
+        }
+
+        function switchView(viewName) {
+            state.view = viewName;
+            ['order', 'total', 'history'].forEach((v) => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+                const nav = document.getElementById(`nav-${v}`);
+                nav.className = v === viewName
+                    ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black bg-slate-900 text-white transition'
+                    : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:bg-slate-100 transition';
+            });
+            saveLocal();
+            if (viewName === 'order') renderOrderView();
+            if (viewName === 'total') renderTotalView();
+            if (viewName === 'history') renderHistory();
+        }
+
+        function goOrderStep(step) {
+            const s = Math.max(1, Math.min(4, Number(step) || 1));
+            state.orderStep = s;
+            saveLocal();
+            renderOrderView();
+        }
+
+        function isLineOwner(line) {
+            const owner = state.lineOwners && state.lineOwners[line];
+            return Boolean(owner && owner === getDeviceId());
+        }
+
+        function isRestaurantOpen(name) {
+            return !(state.closedRestaurants && state.closedRestaurants[name]);
+        }
+
+        function ensureValidSelectedRestaurant() {
+            const openNames = Object.keys(RESTAURANTS).filter(isRestaurantOpen);
+            if (!openNames.length) {
+                state.selectedRestaurant = '';
+                return;
+            }
+            if (!openNames.includes(state.selectedRestaurant)) {
+                state.selectedRestaurant = openNames[0];
+            }
+        }
+
+        function isLineLockedForUser(line) {
+            if (state.loggedInAdmin) return false;
+            const manualLock = Boolean(state.lockedLines && state.lockedLines[line]);
+            const owner = state.lineOwners && state.lineOwners[line];
+            if (owner && owner !== getDeviceId()) return true;
+            return manualLock && !owner;
+        }
+
+        function isOrdersLockedForUser() {
+            return Boolean(state.ordersClosed && !state.loggedInAdmin);
+        }
+
+        function guardUnlocked() {
+            if (isOrdersLockedForUser()) {
+                showToast('استقبال الطلبيات مقفل حالياً من الأدمن');
+                return false;
+            }
+            return true;
+        }
+
+        function ensureRestaurantCart(name) {
+            if (!state.cartByRestaurant) state.cartByRestaurant = {};
+            if (!state.cartByRestaurant[name]) {
+                state.cartByRestaurant[name] = { mainItems: [], extraItems: [] };
+            }
+            return state.cartByRestaurant[name];
+        }
+
+        function syncCurrentRestaurantToCart() {
+            if (!state.selectedRestaurant) return;
+            state.cartByRestaurant = state.cartByRestaurant || {};
+            state.cartByRestaurant[state.selectedRestaurant] = {
+                mainItems: Array.isArray(state.mainItems) ? [...state.mainItems] : [],
+                extraItems: Array.isArray(state.extraItems) ? [...state.extraItems] : []
+            };
+        }
+
+        function loadRestaurantFromCart(name) {
+            const cart = ensureRestaurantCart(name);
+            state.mainItems = [...(cart.mainItems || [])];
+            state.extraItems = [...(cart.extraItems || [])];
+        }
+
+        function getSelectedRestaurantsWithItems() {
+            syncCurrentRestaurantToCart();
+            return Object.entries(state.cartByRestaurant || {})
+                .filter(([, c]) => (c.mainItems && c.mainItems.length) || (c.extraItems && c.extraItems.length))
+                .map(([restaurant, c]) => ({
+                    restaurant,
+                    mainItems: c.mainItems || [],
+                    extraItems: c.extraItems || []
+                }));
+        }
+
+        function nextOrderStep() {
+            if (state.orderStep === 1) {
+                if (!state.selectedLine) return showToast('اختر الخط أو القسم أولاً');
+                if (isLineLockedForUser(state.selectedLine)) {
+                    return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
+                }
+            }
+            if (state.orderStep === 2) {
+                ensureValidSelectedRestaurant();
+                if (!state.selectedRestaurant) return showToast('لا توجد مطاعم متاحة حالياً');
+                const selected = getSelectedRestaurantsWithItems();
+                if (!selected.length) return showToast('اختر صنفاً رئيسياً واحداً على الأقل');
+            }
+            goOrderStep(state.orderStep + 1);
+        }
+
+        function prevOrderStep() {
+            goOrderStep(state.orderStep - 1);
+        }
+
+        function updatePeopleCount(val) {
+            const n = Math.max(1, Math.min(100, parseInt(val, 10) || 1));
+            state.peopleCount = n;
+            document.getElementById('people-count').value = n;
+            saveLocal();
+        }
+
+        function renderOrderView() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`order-step-${i}`).classList.toggle('hidden', state.orderStep !== i);
+                const tab = document.getElementById(`step-tab-${i}`);
+                tab.className = state.orderStep === i
+                    ? 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-amber-500 text-slate-950'
+                    : 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-black bg-slate-100 text-slate-600';
+            }
+
+            document.getElementById('btn-prev-step').disabled = state.orderStep === 1;
+            document.getElementById('btn-prev-step').classList.toggle('opacity-40', state.orderStep === 1);
+            document.getElementById('btn-next-step').classList.toggle('hidden', state.orderStep === 4);
+
+            document.getElementById('people-count').value = state.peopleCount;
+            document.getElementById('order-notes').value = state.notes || '';
+            document.getElementById('selected-line-label').textContent = state.selectedLine || '-';
+
+            renderLines();
+            renderRestaurants();
+            renderDrinks();
+            renderConfirmSummary();
+        }
+
+        function renderLines() {
+            const grid = document.getElementById('lines-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const orders = Array.isArray(state.orders) ? state.orders : [];
+
+            LINES.forEach((line) => {
+                const lineOrders = orders.filter((o) => o.line === line);
+                const isSelected = state.selectedLine === line;
+                const isLocked = isLineLockedForUser(line);
+                const isOwner = isLineOwner(line);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-right rounded-2xl p-3.5 transition shadow-sm border ${
+                    isLocked
+                        ? 'bg-slate-100 border-slate-300 opacity-85 cursor-not-allowed'
+                        : isSelected
+                            ? 'bg-amber-50 border-orange-500'
+                            : 'bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-400'
+                }`;
+
+                const badgeText = isLocked
+                    ? 'مقفل 🔒'
+                    : (lineOrders.length
+                        ? (isOwner && !state.loggedInAdmin ? 'جهازك ✏️' : `معتمد (${lineOrders.length})`)
+                        : 'جاهز');
+                const badgeClass = isLocked
+                    ? 'bg-rose-100 text-rose-800'
+                    : (lineOrders.length ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600');
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-black text-slate-900">${line}</span>
+                        <span class="px-2 py-0.5 rounded-lg ${badgeClass} text-[10px] font-black shrink-0">${badgeText}</span>
+                    </div>
+                    <div class="text-[11px] font-bold ${isLocked ? 'text-rose-600' : (lineOrders.length ? 'text-emerald-600' : 'text-slate-400')} mt-1">
+                        ${isLocked ? 'معتمد من جهاز آخر' : (lineOrders.length ? (isOwner ? 'يمكنك التعديل أو الإضافة' : 'تم الاعتماد') : 'لم يُسجّل بعد')}
+                    </div>
+                `;
+                btn.onclick = () => selectLine(line);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectLine(line) {
+            if (!guardUnlocked()) return;
+            if (isLineLockedForUser(line)) {
+                showToast(`🔒 طلبية ${line} معتمدة من جهاز آخر ولا يمكن تعديلها إلا من صاحبها أو الأدمن`);
+                return;
+            }
+            state.selectedLine = line;
+            state.orderStep = 2;
+            saveLocal();
+            renderOrderView();
+        }
+
+        function renderRestaurants() {
+            ensureValidSelectedRestaurant();
+            const bar = document.getElementById('restaurants-bar');
+            const mainList = document.getElementById('main-menu-list');
+            const extrasList = document.getElementById('extras-menu-list');
+            if (!bar || !mainList || !extrasList) return;
+
+            bar.innerHTML = '';
+            const openNames = Object.keys(RESTAURANTS).filter(isRestaurantOpen);
+
+            if (!openNames.length) {
+                bar.innerHTML = '<div class="text-xs font-bold text-rose-600">لا توجد مطاعم متاحة حالياً.</div>';
+                mainList.innerHTML = '';
+                extrasList.innerHTML = '';
+                return;
+            }
+
+            openNames.forEach((name) => {
+                const active = state.selectedRestaurant === name;
+                const cart = (state.cartByRestaurant && state.cartByRestaurant[name]) || { mainItems: [], extraItems: [] };
+                const count = [...(cart.mainItems || []), ...(cart.extraItems || [])].reduce((s, i) => s + Number(i.qty || 0), 0);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap border transition ${
+                    active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50'
+                }`;
+                btn.textContent = count > 0 ? `${name} (${count})` : name;
+                btn.onclick = () => {
+                    syncCurrentRestaurantToCart();
+                    state.selectedRestaurant = name;
+                    loadRestaurantFromCart(name);
+                    saveLocal();
+                    renderRestaurants();
+                };
+                bar.appendChild(btn);
+            });
+
+            loadRestaurantFromCart(state.selectedRestaurant);
+            const menu = RESTAURANTS[state.selectedRestaurant];
+            renderMenuItems(mainList, menu.main, 'mainItems');
+            renderMenuItems(extrasList, menu.extras, 'extraItems');
+        }
+
+        function renderMenuItems(container, items, field) {
+            container.innerHTML = '';
+            if (!items || !items.length) {
+                container.innerHTML = '<div class="text-xs font-bold text-slate-400">لا توجد عناصر في هذا القسم.</div>';
+                return;
+            }
+            items.forEach((name) => {
+                const qty = getItemQty(field, name);
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-2 overflow-hidden border rounded-2xl px-3.5 py-2.5 cursor-pointer select-none transition ${
+                    qty > 0
+                        ? 'border-amber-400 bg-amber-50/70'
+                        : 'border-slate-200 bg-slate-50/60 hover:bg-amber-50/40'
+                }`;
+                row.onclick = () => changeItemQty(field, name, 1);
+
+                const safeName = name.replace(/'/g, "\\'");
+                row.innerHTML = `
+                    <span class="text-sm font-bold text-slate-800 truncate min-w-0">${name}</span>
+                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        <button type="button" onclick="changeItemQty('${field}', '${safeName}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-black flex items-center justify-center">-</button>
+                        <span class="w-6 text-center text-sm font-black">${qty}</span>
+                        <button type="button" onclick="changeItemQty('${field}', '${safeName}', 1)" class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function getItemQty(field, name) {
+            const found = (state[field] || []).find((i) => i.name === name);
+            return found ? found.qty : 0;
+        }
+
+        function changeItemQty(field, name, delta) {
+            if (!Array.isArray(state[field])) state[field] = [];
+            const idx = state[field].findIndex((i) => i.name === name);
+            if (idx === -1 && delta > 0) {
+                state[field].push({ name, qty: 1 });
+            } else if (idx !== -1) {
+                state[field][idx].qty += delta;
+                if (state[field][idx].qty <= 0) state[field].splice(idx, 1);
+            }
+            if (field === 'mainItems' || field === 'extraItems') {
+                syncCurrentRestaurantToCart();
+            }
+            saveLocal();
+            if (field === 'drinks1L' || field === 'drinks2L') renderDrinks();
+            else renderRestaurants();
+        }
+
+        function renderDrinks() {
+            renderMenuItems(document.getElementById('drinks-1l-list'), DRINKS_1L, 'drinks1L');
+            renderMenuItems(document.getElementById('drinks-2l-list'), DRINKS_2L, 'drinks2L');
+        }
+
+        function renderConfirmSummary() {
+            const box = document.getElementById('confirm-summary');
+            if (!box) return;
+
+            const fmtList = (arr) => arr && arr.length ? arr.map((i) => `${i.name} × ${i.qty}`).join('، ') : 'لا يوجد';
+            const selected = getSelectedRestaurantsWithItems();
+            const restaurantsHtml = selected.length
+                ? selected.map((r) => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1">
+                        <div class="text-xs font-black text-amber-700">${r.restaurant}</div>
+                        <div class="text-xs"><span class="font-black">رئيسي:</span> ${fmtList(r.mainItems)}</div>
+                        ${r.extraItems.length ? `<div class="text-xs"><span class="font-black">إضافات:</span> ${fmtList(r.extraItems)}</div>` : ''}
+                    </div>
+                `).join('')
+                : '<div class="text-xs text-rose-600 font-bold">لم يتم اختيار أصناف بعد</div>';
+
+            box.innerHTML = `
+                <div><span class="font-black">الخط / القسم:</span> ${state.selectedLine || '-'}</div>
+                <div><span class="font-black">عدد الأشخاص:</span> ${state.peopleCount}</div>
+                <div class="space-y-1.5 pt-1">
+                    <span class="font-black">المطاعم والأصناف المختارة:</span>
+                    ${restaurantsHtml}
+                </div>
+                <div><span class="font-black">مشروب 1 لتر:</span> ${fmtList(state.drinks1L)}</div>
+                <div><span class="font-black">مشروب 2 لتر:</span> ${fmtList(state.drinks2L)}</div>
+                <div><span class="font-black">ملاحظات:</span> ${state.notes || 'لا توجد'}</div>
+            `;
+        }
+
+        function submitOrder() {
+            if (!guardUnlocked()) return;
+            if (!state.selectedLine) return showToast('اختر الخط أولاً');
+            if (isLineLockedForUser(state.selectedLine)) {
+                return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
+            }
+            const selected = getSelectedRestaurantsWithItems();
+            if (!selected.length) {
+                return showToast('اختر مطعماً وصنفاً واحداً على الأقل');
+            }
+
+            if (!Array.isArray(state.orders)) state.orders = [];
+            const timeStr = new Date().toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit' });
+
+            selected.forEach((entry, idx) => {
+                const order = {
+                    id: 'ord_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+                    line: state.selectedLine,
+                    peopleCount: idx === 0 ? state.peopleCount : 0,
+                    restaurant: entry.restaurant,
+                    mainItems: [...entry.mainItems],
+                    extraItems: [...entry.extraItems],
+                    drinks1L: idx === 0 ? [...state.drinks1L] : [],
+                    drinks2L: idx === 0 ? [...state.drinks2L] : [],
+                    notes: idx === 0 ? (state.notes || '') : '',
+                    createdAt: timeStr
+                };
+                state.orders.unshift(order);
+            });
+
+            if (!state.lockedLines) state.lockedLines = {};
+            if (!state.lineOwners) state.lineOwners = {};
+            state.lockedLines[state.selectedLine] = true;
+            if (!state.lineOwners[state.selectedLine]) {
+                state.lineOwners[state.selectedLine] = getDeviceId();
+            }
+
+            state.cartByRestaurant = {};
+            state.mainItems = [];
+            state.extraItems = [];
+            state.drinks1L = [];
+            state.drinks2L = [];
+            state.notes = '';
+            state.orderStep = 1;
+
+            saveLocal();
+            showToast(`✅ تم اعتماد طلبية ${state.selectedLine}`);
+            renderOrderView();
+        }
+
+        function stripPrice(name) {
+            return String(name || '').replace(/\s*\([^)]*د\.ل[^)]*\)\s*/g, '').trim();
+        }
+
+        function getAggregatedByRestaurant() {
+            const map = {};
+            (state.orders || []).forEach((ord) => {
+                const r = ord.restaurant || 'غير محدد';
+                if (!map[r]) map[r] = { ordersCount: 0, people: 0, items: {}, drinks: {} };
+                map[r].ordersCount += 1;
+                map[r].people += Number(ord.peopleCount || 0);
+
+                [...(ord.mainItems || []), ...(ord.extraItems || [])].forEach((i) => {
+                    const cleanName = stripPrice(i.name);
+                    map[r].items[cleanName] = (map[r].items[cleanName] || 0) + Number(i.qty || 0);
+                });
+                (ord.drinks1L || []).forEach((d) => {
+                    const k = `${d.name} (1 لتر)`;
+                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
+                });
+                (ord.drinks2L || []).forEach((d) => {
+                    const k = `${d.name} (2 لتر)`;
+                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
+                });
+            });
+            return map;
+        }
+
+        function formatRestaurantWhatsAppText(name, data) {
+            const lines = [`🍽️ *${name}*`];
+            Object.entries(data.items).forEach(([k, v]) => lines.push(`- ${stripPrice(k)}: ${v}`));
+            const drinks = Object.entries(data.drinks);
+            if (drinks.length) {
+                lines.push('🥤 *المشروبات:*');
+                drinks.forEach(([k, v]) => lines.push(`- ${k}: ${v}`));
+            }
+            return lines.join('\n');
+        }
+
+        function copySingleRestaurantWhatsApp(name) {
+            const agg = getAggregatedByRestaurant()[name];
+            if (!agg) return;
+            copyTextSafe(formatRestaurantWhatsAppText(name, agg));
+            showToast(`تم نسخ طلبية ${name} للواتساب`);
+        }
+
+        function copyAllRestaurantsWhatsApp() {
+            const agg = getAggregatedByRestaurant();
+            const keys = Object.keys(agg);
+            if (!keys.length) return showToast('لا توجد طلبيات للنسخ');
+            const text = keys.map((k) => formatRestaurantWhatsAppText(k, agg[k])).join('\n\n');
+            copyTextSafe(text);
+            showToast('تم نسخ جميع الطلبيات للواتساب');
+        }
+
+        function renderTotalView() {
+            const orders = state.orders || [];
+            const agg = getAggregatedByRestaurant();
+            const totalPeople = orders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+            document.getElementById('total-stats').innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${orders.length}</div>
+                    <div class="text-[11px] font-bold text-slate-500">عدد الطلبيات</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${totalPeople}</div>
+                    <div class="text-[11px] font-bold text-slate-500">إجمالي الأشخاص</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-lg font-black text-slate-900">${Object.keys(agg).length}</div>
+                    <div class="text-[11px] font-bold text-slate-500">المطاعم المطلوبة</div>
+                </div>
+            `;
+
+            const container = document.getElementById('total-restaurants-container');
+            container.innerHTML = '';
+            const names = Object.keys(agg);
+            if (!names.length) {
+                container.innerHTML = '<div class="text-center text-sm font-bold text-slate-400 py-8">لا توجد طلبيات مسجلة بعد.</div>';
+                return;
+            }
+
+            names.forEach((name) => {
+                const d = agg[name];
+                const card = document.createElement('div');
+                card.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2';
+                const itemsHtml = Object.entries(d.items).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">${k} × ${v}</span>`).join('');
+                const drinksHtml = Object.entries(d.drinks).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold">${k} × ${v}</span>`).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-slate-900">${name} <span class="text-xs text-slate-500">(${d.ordersCount} طلبية)</span></h3>
+                        <button type="button" onclick="copySingleRestaurantWhatsApp('${name}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black shrink-0">نسخ واتساب</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${itemsHtml}</div>
+                    ${drinksHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${drinksHtml}</div>` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
         function renderHistory() {
-            document.getElementById('history-count-badge').textContent = `${orders.length} طلبية`;
-            document.getElementById('history-orders-list').innerHTML = orders.length ? orders.slice().reverse().map(o => `<div class="rounded-2xl border bg-white p-4 flex justify-between items-center gap-3">
-                <div><span class="px-2 py-0.5 rounded bg-amber-100 text-xs font-black">${o.lineName}</span> <span class="text-xs font-black">${o.customerName}</span><div class="text-xs text-slate-600 mt-1">${o.items.map(i => `${i.name} (${i.qty})`).join('، ')}</div></div>
-                <div class="text-sm font-black text-emerald-700">${o.totalAmount.toFixed(2)} د.ل</div>
-            </div>`).join('') : '<div class="text-center text-xs text-slate-400 py-6">لا توجد طلبيات</div>';
-        }
-        function renderAll() {
-            document.getElementById('orders-lock-badge').classList.toggle('hidden', !ordersLocked);
-            document.getElementById('orders-locked-banner').classList.toggle('hidden', !ordersLocked);
-            renderLines(); renderRestaurants(); renderCart(); renderReview();
-            if (adminUnlocked) { renderTotal(); renderHistory(); }
+            const orders = state.orders || [];
+            document.getElementById('clear-history-btn').classList.toggle('hidden', !state.loggedInAdmin);
+
+            const summary = document.getElementById('history-lines-summary');
+            summary.innerHTML = '';
+            LINES.forEach((line) => {
+                const count = orders.filter((o) => o.line === line).length;
+                const chip = document.createElement('div');
+                chip.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between gap-2';
+                chip.innerHTML = `
+                    <span class="text-xs font-black text-slate-800 truncate">${line}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-black shrink-0 ${count ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${count}</span>
+                `;
+                summary.appendChild(chip);
+            });
+
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            if (!orders.length) {
+                list.innerHTML = '<div class="text-center text-sm font-bold text-slate-400 py-8">السجل فارغ حالياً.</div>';
+                return;
+            }
+
+            const grouped = {};
+            orders.forEach((ord) => {
+                const key = ord.line || 'غير محدد';
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(ord);
+            });
+
+            Object.keys(grouped).forEach((lineName) => {
+                const lineOrders = grouped[lineName];
+                const restaurants = [...new Set(lineOrders.map((o) => o.restaurant).filter(Boolean))];
+                const totalPeople = lineOrders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+                const mergedItems = {};
+                lineOrders.forEach((ord) => {
+                    [...(ord.mainItems || []), ...(ord.extraItems || [])].forEach((i) => {
+                        const clean = stripPrice(i.name);
+                        mergedItems[clean] = (mergedItems[clean] || 0) + Number(i.qty || 0);
+                    });
+                });
+                const mainsText = Object.entries(mergedItems).map(([k, v]) => `${k} × ${v}`).join('، ');
+
+                const row = document.createElement('div');
+                row.className = 'border border-slate-200 rounded-2xl p-3.5 bg-white flex flex-wrap items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div class="space-y-0.5 min-w-0 flex-1">
+                        <div class="text-sm font-black text-slate-900">${lineName} <span class="text-xs text-amber-700">• ${restaurants.join(' + ')}</span></div>
+                        <div class="text-xs font-bold text-slate-600 truncate">${mainsText || 'بدون أصناف'}</div>
+                        <div class="text-[11px] text-slate-400">عدد الطلبيات: ${lineOrders.length} • الأشخاص: ${totalPeople}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="openLinePreview('${lineName}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black">مراجعة</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
         }
 
-        Object.assign(window, {
-            openCloudSetupModal: () => document.getElementById('cloud-setup-modal').classList.remove('hidden'),
-            closeCloudSetupModal: () => document.getElementById('cloud-setup-modal').classList.add('hidden'),
-            switchTab, handleAdminTabClick, closeAdminAuthModal, submitAdminAuth, toggleAdminLock,
-            selectLine, handleStaffCountInput, selectRestaurant, onMenuClick, closeDrinkModal, confirmDrinkFlavor,
-            addManualCashToCart, changeQty, submitCurrentOrder, cancelEditingOrder, editOrd, delOrd,
-            toggleRestaurantAvailability, copyWhatsappSummary, copySingleRest, toggleOrdersLock, requestResetDayOrders
-        });
+        function openLinePreview(lineName) {
+            const lineOrders = (state.orders || []).filter((o) => (o.line || 'غير محدد') === lineName);
+            if (!lineOrders.length) {
+                closeOrderPreview();
+                return;
+            }
 
-        document.getElementById('current-date-label').textContent = new Date().toLocaleDateString('ar-LY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        loadLocal(); renderAll(); initCloud();
+            const restaurants = [...new Set(lineOrders.map((o) => o.restaurant).filter(Boolean))];
+            const totalPeople = lineOrders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
+
+            const mergeArr = (getter) => {
+                const map = {};
+                lineOrders.forEach((o) => {
+                    (getter(o) || []).forEach((i) => {
+                        const clean = stripPrice(i.name);
+                        map[clean] = (map[clean] || 0) + Number(i.qty || 0);
+                    });
+                });
+                const entries = Object.entries(map);
+                return entries.length ? entries.map(([k, v]) => `${k} × ${v}`).join('، ') : 'لا يوجد';
+            };
+
+            const notesArr = lineOrders.map((o) => o.notes).filter(Boolean);
+            const isAdmin = Boolean(state.loggedInAdmin);
+            const deleteButtonsHtml = isAdmin
+                ? `<div class="pt-3 border-t border-slate-100 space-y-1.5">
+                    <div class="text-xs font-black text-rose-700">إدارة الحذف (للأدمن فقط):</div>
+                    ${lineOrders.map((o) => `
+                        <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 rounded-xl px-2.5 py-1.5 text-xs">
+                            <span class="font-bold text-slate-700 truncate">${o.restaurant} • ${o.createdAt || '-'}</span>
+                            <button type="button" onclick="deleteOrder('${o.id}'); openLinePreview('${lineName}');" class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black shrink-0">حذف</button>
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            document.getElementById('preview-title').textContent = `مراجعة طلبية ${lineName}`;
+            document.getElementById('preview-body').innerHTML = `
+                <div><span class="font-black">المطاعم:</span> ${restaurants.join('، ')}</div>
+                <div><span class="font-black">إجمالي الأشخاص:</span> ${totalPeople}</div>
+                <div><span class="font-black">الأصناف الرئيسية:</span> ${mergeArr((o) => o.mainItems)}</div>
+                <div><span class="font-black">الإضافات:</span> ${mergeArr((o) => o.extraItems)}</div>
+                <div><span class="font-black">مشروب 1 لتر:</span> ${mergeArr((o) => o.drinks1L)}</div>
+                <div><span class="font-black">مشروب 2 لتر:</span> ${mergeArr((o) => o.drinks2L)}</div>
+                <div><span class="font-black">ملاحظات:</span> ${notesArr.length ? notesArr.join(' | ') : 'لا توجد'}</div>
+                ${deleteButtonsHtml}
+            `;
+            document.getElementById('order-preview-modal').classList.remove('hidden');
+        }
+
+        function closeOrderPreview() {
+            document.getElementById('order-preview-modal').classList.add('hidden');
+        }
+
+        function deleteOrder(id) {
+            if (!state.loggedInAdmin) return showToast('الحذف متاح للأدمن فقط');
+            state.orders = (state.orders || []).filter((o) => o.id !== id);
+            saveLocal();
+            renderHistory();
+            renderTotalView();
+            renderLines();
+            showToast('تم حذف الطلبية');
+        }
+
+        function clearAllHistory() {
+            if (!state.loggedInAdmin) return showToast('مسح السجل متاح للأدمن فقط');
+            state.orders = [];
+            state.lockedLines = {};
+            state.lineOwners = {};
+            saveLocal();
+            renderHistory();
+            renderTotalView();
+            renderLines();
+            renderAdminLinesLockList();
+            showToast('تم مسح السجل وفتح جميع الخطوط');
+        }
+
+        /* ==================== الأدمن (باسورد فقط مع تعدد الباسوردات) ==================== */
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurantsStatusList();
+            renderAdminLinesLockList();
+            renderAdminPasswordsList();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function loginAdmin() {
+            const pass = (document.getElementById('admin-pass-input').value || '').trim();
+            if (!pass) return showToast('أدخل الباسورد أولاً');
+
+            const validList = Array.isArray(state.adminPasswords) && state.adminPasswords.length
+                ? state.adminPasswords
+                : ['1234'];
+            if (!validList.includes(pass)) return showToast('الباسورد غير صحيح');
+
+            state.loggedInAdmin = true;
+            state.currentAdminPass = pass;
+            document.getElementById('admin-pass-input').value = '';
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurantsStatusList();
+            renderAdminLinesLockList();
+            renderAdminPasswordsList();
+            renderLines();
+            renderHistory();
+            showToast('تم الدخول كأدمن');
+        }
+
+        function logoutAdmin() {
+            state.loggedInAdmin = false;
+            state.currentAdminPass = '';
+            renderAdminUI();
+            renderOrdersLockUI();
+            renderRestaurants();
+            renderLines();
+            renderHistory();
+            showToast('تم تسجيل الخروج');
+        }
+
+        function renderAdminUI() {
+            document.getElementById('admin-login-box').classList.toggle('hidden', state.loggedInAdmin);
+            document.getElementById('admin-panel-box').classList.toggle('hidden', !state.loggedInAdmin);
+            document.getElementById('admin-btn').textContent = state.loggedInAdmin ? 'لوحة الأدمن' : 'أدمن';
+        }
+
+        function toggleOrdersLock() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            state.ordersClosed = !state.ordersClosed;
+            saveLocal();
+            renderOrdersLockUI();
+            showToast(state.ordersClosed ? 'تم إقفال استقبال الطلبيات' : 'تم فتح استقبال الطلبيات');
+        }
+
+        function renderOrdersLockUI() {
+            const badge = document.getElementById('orders-lock-badge');
+            const text = document.getElementById('orders-lock-status-text');
+            if (badge) badge.classList.toggle('hidden', !state.ordersClosed);
+            if (text) text.textContent = state.ordersClosed ? 'مقفل على المستخدمين' : 'مفتوح للجميع';
+        }
+
+        function toggleRestaurantStatus(name) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (!state.closedRestaurants) state.closedRestaurants = {};
+            state.closedRestaurants[name] = !state.closedRestaurants[name];
+            saveLocal();
+            renderRestaurantsStatusList();
+            renderRestaurants();
+        }
+
+        function renderRestaurantsStatusList() {
+            const box = document.getElementById('admin-restaurants-status-list');
+            if (!box) return;
+            box.innerHTML = '';
+            Object.keys(RESTAURANTS).forEach((name) => {
+                const open = isRestaurantOpen(name);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-amber-200 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">${name}</span>
+                    <button type="button" onclick="toggleRestaurantStatus('${name}')" class="px-2.5 py-1 rounded-full text-[10px] font-black ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        ${open ? 'متاح (إغلاق)' : 'مغلق / مخفي (فتح)'}
+                    </button>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function toggleLineLock(line) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (!state.lockedLines) state.lockedLines = {};
+            if (!state.lineOwners) state.lineOwners = {};
+            const currentlyLocked = Boolean(state.lockedLines[line] || state.lineOwners[line]);
+            if (currentlyLocked) {
+                state.lockedLines[line] = false;
+                delete state.lineOwners[line];
+                showToast(`تم فتح ${line} للجميع`);
+            } else {
+                state.lockedLines[line] = true;
+                showToast(`تم قفل ${line}`);
+            }
+            saveLocal();
+            renderAdminLinesLockList();
+            renderLines();
+        }
+
+        function renderAdminLinesLockList() {
+            const box = document.getElementById('admin-lines-lock-list');
+            if (!box) return;
+            box.innerHTML = '';
+            LINES.forEach((line) => {
+                const owner = state.lineOwners && state.lineOwners[line];
+                const locked = Boolean((state.lockedLines && state.lockedLines[line]) || owner);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">${line} ${owner ? '<span class="text-[10px] text-emerald-700">(مربوط بجهاز)</span>' : ''}</span>
+                    <button type="button" onclick="toggleLineLock('${line}')" class="px-2.5 py-1 rounded-full text-[10px] font-black ${locked ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${locked ? 'مقفل / فك 🔒' : 'مفتوح 🔓'}
+                    </button>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function changeAdminPass() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            const val = (document.getElementById('new-admin-pass').value || '').trim();
+            if (!val) return showToast('أدخل باسورد جديداً');
+            if (state.adminPasswords.includes(val) && val !== state.currentAdminPass) {
+                return showToast('هذا الباسورد موجود مسبقاً');
+            }
+            const idx = state.adminPasswords.indexOf(state.currentAdminPass);
+            if (idx !== -1) state.adminPasswords[idx] = val;
+            else state.adminPasswords.push(val);
+            state.currentAdminPass = val;
+            document.getElementById('new-admin-pass').value = '';
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تم تحديث الباسورد الحالي');
+        }
+
+        function addAdminPassword() {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            const pass = (document.getElementById('add-admin-pass').value || '').trim();
+            if (!pass) return showToast('أدخل الباسورد أولاً');
+            if (!Array.isArray(state.adminPasswords)) state.adminPasswords = ['1234'];
+            if (state.adminPasswords.includes(pass)) {
+                return showToast('هذا الباسورد مضاف مسبقاً');
+            }
+            state.adminPasswords.push(pass);
+            document.getElementById('add-admin-pass').value = '';
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تمت إضافة باسورد أدمن جديد');
+        }
+
+        function removeAdminPassword(pass) {
+            if (!state.loggedInAdmin) return showToast('هذا الإجراء للأدمن فقط');
+            if (state.adminPasswords.length <= 1) return showToast('يجب أن يبقى باسورد واحد على الأقل');
+            if (pass === state.currentAdminPass) return showToast('لا يمكنك حذف الباسورد الذي دخلت به حالياً');
+            state.adminPasswords = state.adminPasswords.filter((p) => p !== pass);
+            saveLocal();
+            renderAdminPasswordsList();
+            showToast('تم حذف الباسورد');
+        }
+
+        function renderAdminPasswordsList() {
+            const box = document.getElementById('admin-passwords-list');
+            if (!box) return;
+            box.innerHTML = '';
+            (state.adminPasswords || []).forEach((pass, idx) => {
+                const isSelf = pass === state.currentAdminPass;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2';
+                const safePass = pass.replace(/'/g, "\\'");
+                row.innerHTML = `
+                    <span class="text-xs font-black text-slate-800">باسورد ${idx + 1}: <span class="font-mono text-amber-700">${pass}</span> ${isSelf ? '<span class="text-[10px] text-emerald-700">(الحالي)</span>' : ''}</span>
+                    ${!isSelf && state.adminPasswords.length > 1
+                        ? `<button type="button" onclick="removeAdminPassword('${safePass}')" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">حذف</button>`
+                        : '<span class="text-[10px] font-bold text-slate-400">محمي</span>'}
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        /* تهيئة التشغيل */
+        (function init() {
+            loadLocal();
+            getDeviceId();
+            document.getElementById('today-date').textContent = new Date().toLocaleDateString('ar-LY', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            renderOrdersLockUI();
+            switchView(state.view || 'order');
+        })();
     </script>
 </body>
 </html>
