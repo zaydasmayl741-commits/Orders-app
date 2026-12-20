@@ -93,13 +93,17 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">الخطوة 1 من 4</span>
-                        <h2 class="text-lg font-black text-slate-900 mt-1">اختر الخط أو القسم وحدد عدد الأشخاص</h2>
-                        <p class="text-xs text-slate-500 font-bold">المشروبات اختيارية وبدون أسعار. الخط المعتمد يُربط بجهاز من اعتمده.</p>
+                        <h2 class="text-lg font-black text-slate-900 mt-1">اختر الخط أو القسم أولاً (إجباري)</h2>
+                        <p class="text-xs text-slate-500 font-bold">لا يتم تحديد أي خط تلقائياً. اضغط على الخط المطلوب للانتقال إلى المطاعم.</p>
                     </div>
                     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
                         <label for="people-count" class="text-xs font-black text-slate-700">عدد الأشخاص:</label>
                         <input id="people-count" type="number" min="1" max="100" value="1" onchange="updatePeopleCount(this.value)" class="w-16 text-center font-black text-sm bg-white border border-slate-300 rounded-xl py-1">
                     </div>
+                </div>
+
+                <div id="line-required-hint" class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-black text-amber-900">
+                    ⚠️ يجب اختيار الخط أو القسم من القائمة أدناه قبل الانتقال إلى المطاعم أو التأكيد.
                 </div>
 
                 <div id="lines-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -113,8 +117,11 @@
                         <h2 class="text-lg font-black text-slate-900 mt-1">اختيار المطعم والأصناف</h2>
                         <p class="text-xs text-slate-500 font-bold">اضغط على الصنف لإضافته مباشرة. اختيارات كل مطعم محفوظة عند التنقل.</p>
                     </div>
-                    <div class="text-xs font-black bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl">
-                        الخط المحدد: <span id="selected-line-label" class="text-amber-700">-</span>
+                    <div class="flex items-center gap-2">
+                        <div class="text-xs font-black bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl">
+                            الخط المحدد: <span id="selected-line-label" class="text-amber-700">لم يُحدد</span>
+                        </div>
+                        <button type="button" onclick="goOrderStep(1)" class="text-xs font-black text-slate-700 underline">تغيير الخط</button>
                     </div>
                 </div>
 
@@ -294,7 +301,7 @@
     <script>
         window.__app_id = window.__app_id || "esmailzaid-6f6f1-orders-app";
 
-        const STORAGE_KEY = 'orders_app_state_v6';
+        const STORAGE_KEY = 'orders_app_state_v7';
         const DEVICE_ID_KEY = 'orders_app_device_id_v1';
 
         const LINES = [
@@ -392,7 +399,7 @@
         let state = {
             view: 'order',
             orderStep: 1,
-            selectedLine: 'الخط 1',
+            selectedLine: '',
             peopleCount: 1,
             selectedRestaurant: 'Pizza Mio',
             mainItems: [],
@@ -475,6 +482,11 @@
             state.lineOwners = data.lineOwners || {};
             state.updatedAt = incomingTs;
 
+            if (state.selectedLine && isLineLockedForUser(state.selectedLine)) {
+                state.selectedLine = '';
+                state.orderStep = 1;
+            }
+
             saveLocal(false);
             renderOrdersLockUI();
             if (state.view === 'order') renderOrderView();
@@ -514,6 +526,8 @@
                 state = {
                     ...state,
                     ...parsed,
+                    selectedLine: LINES.includes(parsed.selectedLine) ? parsed.selectedLine : '',
+                    orderStep: 1,
                     loggedInAdmin: false,
                     currentAdminPass: '',
                     adminPasswords: Array.isArray(parsed.adminPasswords) && parsed.adminPasswords.length
@@ -569,8 +583,30 @@
             if (viewName === 'history') renderHistory();
         }
 
+        function ensureLineSelectedForStep(targetStep) {
+            if (targetStep <= 1) return true;
+            if (!state.selectedLine || !LINES.includes(state.selectedLine)) {
+                state.selectedLine = '';
+                state.orderStep = 1;
+                showToast('⚠️ اختر الخط أو القسم أولاً من الخطوة 1');
+                return false;
+            }
+            if (isLineLockedForUser(state.selectedLine)) {
+                state.selectedLine = '';
+                state.orderStep = 1;
+                showToast('🔒 هذا الخط معتمد من جهاز آخر، اختر خطاً متاحاً');
+                return false;
+            }
+            return true;
+        }
+
         function goOrderStep(step) {
-            state.orderStep = Math.max(1, Math.min(4, Number(step) || 1));
+            const target = Math.max(1, Math.min(4, Number(step) || 1));
+            if (!ensureLineSelectedForStep(target)) {
+                renderOrderView();
+                return;
+            }
+            state.orderStep = target;
             saveLocal(false);
             renderOrderView();
         }
@@ -650,9 +686,9 @@
 
         function nextOrderStep() {
             if (state.orderStep === 1) {
-                if (!state.selectedLine) return showToast('اختر الخط أو القسم أولاً');
-                if (isLineLockedForUser(state.selectedLine)) {
-                    return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
+                if (!ensureLineSelectedForStep(2)) {
+                    renderOrderView();
+                    return;
                 }
             }
             if (state.orderStep === 2) {
@@ -676,6 +712,10 @@
         }
 
         function renderOrderView() {
+            if (!ensureLineSelectedForStep(state.orderStep)) {
+                state.orderStep = 1;
+            }
+
             for (let i = 1; i <= 4; i++) {
                 document.getElementById(`order-step-${i}`).classList.toggle('hidden', state.orderStep !== i);
                 const tab = document.getElementById(`step-tab-${i}`);
@@ -690,7 +730,18 @@
 
             document.getElementById('people-count').value = state.peopleCount;
             document.getElementById('order-notes').value = state.notes || '';
-            document.getElementById('selected-line-label').textContent = state.selectedLine || '-';
+            document.getElementById('selected-line-label').textContent = state.selectedLine || 'لم يُحدد';
+
+            const hint = document.getElementById('line-required-hint');
+            if (hint) {
+                if (state.selectedLine) {
+                    hint.className = 'rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-black text-emerald-900';
+                    hint.textContent = `✅ الخط المحدد حالياً: ${state.selectedLine} — يمكنك الانتقال للمطاعم أو الضغط على خط آخر لتغييره.`;
+                } else {
+                    hint.className = 'rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-black text-amber-900';
+                    hint.textContent = '⚠️ يجب اختيار الخط أو القسم من القائمة أدناه قبل الانتقال إلى المطاعم أو التأكيد.';
+                }
+            }
 
             renderLines();
             renderRestaurants();
@@ -716,7 +767,7 @@
                     isLocked
                         ? 'bg-slate-100 border-slate-300 opacity-85 cursor-not-allowed'
                         : isSelected
-                            ? 'bg-amber-50 border-orange-500'
+                            ? 'bg-amber-50 border-orange-500 ring-2 ring-amber-400/50'
                             : 'bg-white hover:bg-amber-50 border-slate-200 hover:border-amber-400'
                 }`;
 
@@ -735,7 +786,7 @@
                         <span class="px-2 py-0.5 rounded-lg ${badgeClass} text-[10px] font-black shrink-0">${badgeText}</span>
                     </div>
                     <div class="text-[11px] font-bold ${isLocked ? 'text-rose-600' : (lineOrders.length ? 'text-emerald-600' : 'text-slate-400')} mt-1">
-                        ${isLocked ? 'معتمد من جهاز آخر' : (lineOrders.length ? (isOwner ? 'يمكنك التعديل أو الإضافة' : 'تم الاعتماد') : 'لم يُسجّل بعد')}
+                        ${isLocked ? 'معتمد من جهاز آخر' : (lineOrders.length ? (isOwner ? 'يمكنك التعديل أو الإضافة' : 'تم الاعتماد') : 'اضغط للاختيار والانتقال')}
                     </div>
                 `;
                 btn.onclick = () => selectLine(line);
@@ -749,10 +800,70 @@
                 showToast(`🔒 طلبية ${line} معتمدة من جهاز آخر ولا يمكن تعديلها إلا من صاحبها أو الأدمن`);
                 return;
             }
+            const previousLine = state.selectedLine;
             state.selectedLine = line;
+            if (previousLine !== line) {
+                state.cartByRestaurant = {};
+                state.mainItems = [];
+                state.extraItems = [];
+                state.drinks1L = [];
+                state.drinks2L = [];
+                state.notes = '';
+                state.peopleCount = 1;
+            }
+            loadExistingLineOrderIntoDraft(line);
             state.orderStep = 2;
             saveLocal(false);
             renderOrderView();
+        }
+
+        function loadExistingLineOrderIntoDraft(line) {
+            const existing = (state.orders || []).filter((o) => o.line === line);
+            if (!existing.length) return;
+
+            const cart = {};
+            const drinks1LMap = {};
+            const drinks2LMap = {};
+            let peopleCount = 1;
+            const notesList = [];
+
+            existing.forEach((ord) => {
+                peopleCount = Math.max(peopleCount, Number(ord.peopleCount || 0) || 1);
+                if (ord.restaurant) {
+                    if (!cart[ord.restaurant]) cart[ord.restaurant] = { mainItems: [], extraItems: [] };
+                    (ord.mainItems || []).forEach((item) => {
+                        const found = cart[ord.restaurant].mainItems.find((i) => i.name === item.name);
+                        if (found) found.qty += Number(item.qty || 0);
+                        else cart[ord.restaurant].mainItems.push({ name: item.name, qty: Number(item.qty || 0) });
+                    });
+                    (ord.extraItems || []).forEach((item) => {
+                        const found = cart[ord.restaurant].extraItems.find((i) => i.name === item.name);
+                        if (found) found.qty += Number(item.qty || 0);
+                        else cart[ord.restaurant].extraItems.push({ name: item.name, qty: Number(item.qty || 0) });
+                    });
+                }
+                (ord.drinks1L || []).forEach((d) => {
+                    drinks1LMap[d.name] = (drinks1LMap[d.name] || 0) + Number(d.qty || 0);
+                });
+                (ord.drinks2L || []).forEach((d) => {
+                    drinks2LMap[d.name] = (drinks2LMap[d.name] || 0) + Number(d.qty || 0);
+                });
+                if (ord.notes && !notesList.includes(ord.notes)) notesList.push(ord.notes);
+            });
+
+            state.peopleCount = peopleCount;
+            state.cartByRestaurant = cart;
+            state.drinks1L = Object.entries(drinks1LMap).map(([name, qty]) => ({ name, qty }));
+            state.drinks2L = Object.entries(drinks2LMap).map(([name, qty]) => ({ name, qty }));
+            state.notes = notesList.join(' | ');
+
+            const firstRestaurant = Object.keys(cart)[0];
+            if (firstRestaurant && isRestaurantOpen(firstRestaurant)) {
+                state.selectedRestaurant = firstRestaurant;
+            } else {
+                ensureValidSelectedRestaurant();
+            }
+            loadRestaurantFromCart(state.selectedRestaurant);
         }
 
         function renderRestaurants() {
@@ -871,7 +982,7 @@
                 : '<div class="text-xs text-rose-600 font-bold">لم يتم اختيار أصناف بعد</div>';
 
             box.innerHTML = `
-                <div><span class="font-black">الخط / القسم:</span> ${state.selectedLine || '-'}</div>
+                <div><span class="font-black">الخط / القسم:</span> ${state.selectedLine || '<span class="text-rose-600">لم يُحدد (ارجع للخطوة 1)</span>'}</div>
                 <div><span class="font-black">عدد الأشخاص:</span> ${state.peopleCount}</div>
                 <div class="space-y-1.5 pt-1">
                     <span class="font-black">المطاعم والأصناف المختارة:</span>
@@ -885,7 +996,12 @@
 
         function submitOrder() {
             if (!guardUnlocked()) return;
-            if (!state.selectedLine) return showToast('اختر الخط أولاً');
+            if (!state.selectedLine || !LINES.includes(state.selectedLine)) {
+                state.selectedLine = '';
+                state.orderStep = 1;
+                renderOrderView();
+                return showToast('⚠️ يجب اختيار الخط أو القسم أولاً قبل الاعتماد');
+            }
             if (isLineLockedForUser(state.selectedLine)) {
                 return showToast(`🔒 ${state.selectedLine} معتمد من جهاز آخر`);
             }
@@ -896,6 +1012,10 @@
 
             if (!Array.isArray(state.orders)) state.orders = [];
             const timeStr = new Date().toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit' });
+            const isUpdatingOwnLine = isLineOwner(state.selectedLine);
+
+            // استبدال طلبيات الخط السابقة إذا كان نفس الجهاز يعدّل خطه
+            state.orders = state.orders.filter((o) => o.line !== state.selectedLine);
 
             selected.forEach((entry, idx) => {
                 const order = {
@@ -920,6 +1040,8 @@
                 state.lineOwners[state.selectedLine] = getDeviceId();
             }
 
+            state.selectedLine = '';
+            state.peopleCount = 1;
             state.cartByRestaurant = {};
             state.mainItems = [];
             state.extraItems = [];
@@ -929,7 +1051,7 @@
             state.orderStep = 1;
 
             saveLocal(true);
-            showToast(`✅ تم اعتماد طلبية ${state.selectedLine}`);
+            showToast(isUpdatingOwnLine ? '✅ تم تحديث الطلبية بنجاح' : '✅ تم اعتماد الطلبية بنجاح');
             renderOrderView();
         }
 
@@ -1377,7 +1499,7 @@
                 });
             }
             renderOrdersLockUI();
-            switchView(state.view || 'order');
+            switchView('order');
         })();
     </script>
 
