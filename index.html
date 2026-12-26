@@ -192,7 +192,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg font-black text-slate-900">تجميع الطلبيات حسب المطعم (بدون أسعار)</h2>
-                        <p class="text-xs text-slate-500 font-bold">جاهز للنسخ والإرسال عبر الواتساب.</p>
+                        <p class="text-xs text-slate-500 font-bold">المشروبات منفصلة في خانة مستقلة بالأسفل، وتُجمع مع الكل عند نسخ الجميع.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="copyAllRestaurantsWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
@@ -1177,7 +1177,7 @@
             const map = {};
             (state.orders || []).forEach((ord) => {
                 const r = ord.restaurant || 'غير محدد';
-                if (!map[r]) map[r] = { ordersCount: 0, people: 0, items: {}, drinks: {}, estimatedTotal: 0 };
+                if (!map[r]) map[r] = { ordersCount: 0, people: 0, items: {}, estimatedTotal: 0 };
                 map[r].ordersCount += 1;
                 map[r].people += Number(ord.peopleCount || 0);
 
@@ -1188,26 +1188,37 @@
                     map[r].items[cleanName] = (map[r].items[cleanName] || 0) + qty;
                     map[r].estimatedTotal += unitPrice * qty;
                 });
+            });
+            return map;
+        }
+
+        function getAggregatedDrinks() {
+            const drinks = {};
+            (state.orders || []).forEach((ord) => {
                 (ord.drinks1L || []).forEach((d) => {
                     const k = `${d.name} (1 لتر)`;
-                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
+                    drinks[k] = (drinks[k] || 0) + Number(d.qty || 0);
                 });
                 (ord.drinks2L || []).forEach((d) => {
                     const k = `${d.name} (2 لتر)`;
-                    map[r].drinks[k] = (map[r].drinks[k] || 0) + Number(d.qty || 0);
+                    drinks[k] = (drinks[k] || 0) + Number(d.qty || 0);
                 });
             });
-            return map;
+            return drinks;
         }
 
         function formatRestaurantWhatsAppText(name, data) {
             const lines = [`🍽️ *${name}*`];
             Object.entries(data.items).forEach(([k, v]) => lines.push(`- ${stripPrice(k)}: ${v}`));
-            const drinks = Object.entries(data.drinks);
-            if (drinks.length) {
-                lines.push('🥤 *المشروبات:*');
-                drinks.forEach(([k, v]) => lines.push(`- ${k}: ${v}`));
-            }
+            return lines.join('\n');
+        }
+
+        function buildDrinksWhatsAppText() {
+            const drinks = getAggregatedDrinks();
+            const entries = Object.entries(drinks);
+            if (!entries.length) return '';
+            const lines = ['🥤 *طلبيات المشروبات*'];
+            entries.forEach(([k, v]) => lines.push(`- ${k}: ${v}`));
             return lines.join('\n');
         }
 
@@ -1218,11 +1229,21 @@
             showToast(`تم نسخ طلبية ${name} للواتساب`);
         }
 
+        function copyDrinksWhatsApp() {
+            const text = buildDrinksWhatsAppText();
+            if (!text) return showToast('لا توجد طلبيات مشروبات للنسخ');
+            copyTextSafe(text);
+            showToast('تم نسخ طلبيات المشروبات للواتساب');
+        }
+
         function buildAllWhatsAppText() {
             const agg = getAggregatedByRestaurant();
             const keys = Object.keys(agg);
-            if (!keys.length) return '';
-            return keys.map((k) => formatRestaurantWhatsAppText(k, agg[k])).join('\n\n');
+            const drinksText = buildDrinksWhatsAppText();
+            if (!keys.length && !drinksText) return '';
+            const parts = keys.map((k) => formatRestaurantWhatsAppText(k, agg[k]));
+            if (drinksText) parts.push(drinksText);
+            return parts.join('\n\n');
         }
 
         function copyAllRestaurantsWhatsApp() {
@@ -1243,6 +1264,7 @@
         function renderTotalView() {
             const orders = state.orders || [];
             const agg = getAggregatedByRestaurant();
+            const drinks = getAggregatedDrinks();
             const totalPeople = orders.reduce((s, o) => s + Number(o.peopleCount || 0), 0);
 
             document.getElementById('total-stats').innerHTML = `
@@ -1263,7 +1285,9 @@
             const container = document.getElementById('total-restaurants-container');
             container.innerHTML = '';
             const names = Object.keys(agg);
-            if (!names.length) {
+            const drinkEntries = Object.entries(drinks);
+
+            if (!names.length && !drinkEntries.length) {
                 container.innerHTML = '<div class="text-center text-sm font-bold text-slate-400 py-8">لا توجد طلبيات مسجلة بعد.</div>';
                 return;
             }
@@ -1272,8 +1296,9 @@
                 const d = agg[name];
                 const card = document.createElement('div');
                 card.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2';
-                const itemsHtml = Object.entries(d.items).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">${k} × ${v}</span>`).join('');
-                const drinksHtml = Object.entries(d.drinks).map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold">${k} × ${v}</span>`).join('');
+                const itemsHtml = Object.entries(d.items)
+                    .map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">${k} × ${v}</span>`)
+                    .join('');
 
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
@@ -1281,10 +1306,26 @@
                         <button type="button" onclick="copySingleRestaurantWhatsApp('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black shrink-0">نسخ واتساب</button>
                     </div>
                     <div class="flex flex-wrap gap-1.5">${itemsHtml}</div>
-                    ${drinksHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${drinksHtml}</div>` : ''}
                 `;
                 container.appendChild(card);
             });
+
+            if (drinkEntries.length) {
+                const drinksCard = document.createElement('div');
+                drinksCard.className = 'border border-amber-300 rounded-2xl p-4 bg-amber-50/60 space-y-2';
+                const drinksHtml = drinkEntries
+                    .map(([k, v]) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold">${k} × ${v}</span>`)
+                    .join('');
+
+                drinksCard.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-amber-950">🥤 طلبيات المشروبات</h3>
+                        <button type="button" onclick="copyDrinksWhatsApp()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black shrink-0">نسخ المشروبات</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${drinksHtml}</div>
+                `;
+                container.appendChild(drinksCard);
+            }
         }
 
         function renderHistory() {
