@@ -290,6 +290,15 @@
                     <div id="admin-invoices-list" class="space-y-1.5"></div>
                 </div>
 
+                <!-- قيمة كل خط (للأدمن فقط) -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black text-slate-900">💰 قيمة كل خط</h4>
+                        <span id="admin-lines-grand-total" class="text-xs font-black text-emerald-900">0 د.ل</span>
+                    </div>
+                    <div id="admin-lines-totals-list" class="space-y-1.5"></div>
+                </div>
+
                 <!-- قفل/فتح استقبال الطلبيات -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
                     <div>
@@ -598,6 +607,7 @@
             if (state.loggedInAdmin) {
                 renderAdminResetSummary();
                 renderAdminInvoices();
+                renderAdminLineTotals();
                 renderRestaurantsStatusList();
                 populateAdminRestaurantSelect();
                 renderAdminMenuEditor();
@@ -1450,6 +1460,7 @@
             saveLocal(true);
             renderAdminResetSummary();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderHistory();
             renderTotalView();
             renderLines();
@@ -1475,6 +1486,7 @@
             cancelAdminResetConfirm();
             renderAdminResetSummary();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderHistory();
             renderTotalView();
             renderLines();
@@ -1490,6 +1502,7 @@
             renderOrdersLockUI();
             renderAdminResetSummary();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderRestaurantsStatusList();
             populateAdminRestaurantSelect();
             renderAdminMenuEditor();
@@ -1522,6 +1535,39 @@
             `).join('');
         }
 
+        function renderAdminLineTotals() {
+            const box = document.getElementById('admin-lines-totals-list');
+            const totalEl = document.getElementById('admin-lines-grand-total');
+            if (!box || !totalEl) return;
+
+            const totals = {};
+            (state.orders || []).forEach((ord) => {
+                const line = ord.line || 'غير محدد';
+                let orderTotal = 0;
+                [...(ord.mainItems || []), ...(ord.extraItems || [])].forEach((item) => {
+                    orderTotal += extractPriceFromLabel(item.name) * Number(item.qty || 0);
+                });
+                totals[line] = (totals[line] || 0) + orderTotal;
+            });
+
+            const entries = Object.entries(totals);
+            if (!entries.length) {
+                totalEl.textContent = '0 د.ل';
+                box.innerHTML = '<div class="text-xs font-bold text-slate-400">لا توجد طلبيات حالياً.</div>';
+                return;
+            }
+
+            const grandTotal = entries.reduce((sum, [, val]) => sum + val, 0);
+            totalEl.textContent = `${grandTotal} د.ل`;
+
+            box.innerHTML = entries.map(([line, val]) => `
+                <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    <span class="font-black text-slate-800">${line}</span>
+                    <span class="font-black text-emerald-800">${val} د.ل</span>
+                </div>
+            `).join('');
+        }
+
         function renderAdminResetSummary() {
             const el = document.getElementById('admin-reset-summary');
             if (!el) return;
@@ -1546,6 +1592,7 @@
             renderOrdersLockUI();
             renderAdminResetSummary();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderRestaurantsStatusList();
             populateAdminRestaurantSelect();
             renderAdminMenuEditor();
@@ -1671,6 +1718,7 @@
             saveLocal(true);
             renderAdminMenuEditor();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderRestaurants();
             showToast(`تم تحديث سعر "${stripPrice(newLabel)}"`);
         }
@@ -1744,6 +1792,7 @@
             populateAdminRestaurantSelect();
             renderAdminMenuEditor();
             renderAdminInvoices();
+            renderAdminLineTotals();
             renderRestaurants();
             showToast('تمت استعادة الأسعار والمطاعم الأصلية');
         }
